@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Malagueta Store</title>
-<meta name="claude:search" content="App de loja da Malagueta Store, moda, pijamas, lingeries e perfumes. Tem banners de ofertas, prateleiras de ofertas e mais vendidos, preço de/por com porcentagem de desconto, parcelamento, frete grátis acima de um valor, página do produto, cupom promocional, estoque por tamanho, selos de novidade e chega em breve, favoritos e pedido fechado pelo WhatsApp. Painel da dona para produtos e estoque, baixa de pedidos, vendas no balcão, relatório de vendas por cupom, cupons, banners e uma vitrine de parceiras de serviços de beleza com botão para o WhatsApp delas. Visual creme e vinho com selo redondo, estilo marketplace no celular.">
+<meta name="claude:search" content="App de loja da Malagueta Store, moda, pijamas, lingeries e perfumes. Tem banners de ofertas, prateleiras de ofertas e mais vendidos, preço de/por com porcentagem de desconto, parcelamento, frete grátis acima de um valor, página do produto, cupom promocional, estoque por tamanho, tela inicial com ícones de categoria no estilo da tela do celular, selos de novidade e chega em breve, favoritos e pedido fechado pelo WhatsApp. Painel da dona para produtos e estoque, baixa de pedidos, vendas no balcão, relatório de vendas por cupom, cupons, banners e uma vitrine de parceiras de serviços de beleza com botão para o WhatsApp delas. Visual creme e vinho com selo redondo, estilo marketplace no celular.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,800&display=swap" rel="stylesheet">
 <style>
@@ -13,10 +13,11 @@
    PICTURE the offer banner carousel, then shelves of products
    COLOUR cream #efe3d0 + wine #6b1d2a brand, chili red #c8231b for offers, green #13804a for frete grátis
    TYPE Cormorant Garamond for brand and banner titles + DM Sans
-   LAYOUT strip, header with search+sacola (cart lives here), category icon row, banner, shelves, full grid; phone: 2 cols */
+   LAYOUT home = phone-home-screen grid of app-style category tiles, then banner and shelves; a tile opens that category's list with a back button; phone: 4 tiles a row */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#140a0c);--ink:light-dark(#24100f,#f6ebe4);--mut:light-dark(#6f5a5d,#c3abaa);--wine:#6b1d2a;--wine2:light-dark(#6b1d2a,#f0a7b1);--btn:light-dark(#6b1d2a,#8e2a3a);--hot:light-dark(#c8231b,#ff6a5c);--ok:light-dark(#13804a,#4cc27b);--cream:light-dark(#efe3d0,#2a161a);--card:light-dark(#ffffff,#1e1013);--soft:light-dark(#f7f1ea,#1a0d10);--line:light-dark(#eadccb,#3c2227)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--soft);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
@@ -57,6 +58,14 @@ button{cursor:pointer}
 .dots button[aria-current=true]{background:var(--wine2);width:24px;border-radius:5px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-block:14px 6px;scrollbar-width:none;scroll-snap-type:x proximity}
 .chips::-webkit-scrollbar{display:none}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:18px 10px;padding:18px 0 14px}
+.app{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:0;color:var(--ink);font-size:13.5px;font-weight:600;line-height:1.2;text-align:center}
+.app i{width:68px;height:68px;border-radius:24%;display:grid;place-items:center;color:#fff;box-shadow:0 2px 6px #0003,inset 0 1px 0 #ffffff40;transition:transform .15s}
+.app svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.app:active i{transform:scale(.92)}
+.voltar{background:var(--card);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;font-weight:800;color:var(--wine2)}
+.lh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lh h2{margin:0;font-size:24px}
 .ci{flex:none;width:84px;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:4px 0;color:var(--ink);font-size:13px;font-weight:700;line-height:1.15;text-align:center;scroll-snap-align:start}
 .ci i{width:64px;height:64px;border-radius:50%;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;color:var(--wine2);transition:transform .15s}
 .ci svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -175,9 +184,9 @@ footer a{color:#fff;white-space:nowrap}
 .toast.on{opacity:1}
 footer{background:var(--wine);color:#fff;font-size:14px;padding-block:24px;margin-top:10px}
 footer p{margin:4px 0}
-@media(max-width:600px){.ci{width:72px;font-size:12.5px}.ci i{width:56px;height:56px}.ci svg{width:28px;height:28px}}
+@media(max-width:600px){.apps{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 6px}.app{font-size:12.5px}.app i{width:min(64px,17vw);height:min(64px,17vw)}.app svg{width:52%;height:52%}}
 @media(max-width:600px){.strip .wrap{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;white-space:nowrap;scrollbar-width:none}.now{font-size:21px}.hd .wrap{gap:8px}.logo b{display:none}.logo svg{width:42px;height:42px}.bag span{display:none}.bag span:has(b){display:inline;font-size:14px}.bag{padding:0 10px}.sl{grid-template-columns:1fr}.sl svg{display:none}.nav{display:none}.hd .adm-l{display:none}}
-@media(prefers-reduced-motion:reduce){.toast{transition:none}.bag.bump{animation:none}.ci i{transition:none}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}.app i{transition:none}.bag.bump{animation:none}.ci i{transition:none}}
 </style>
 </head>
 <body>
@@ -196,7 +205,7 @@ footer p{margin:4px 0}
 </div></header>
 
 <main class="wrap">
-  <nav class="chips" id="chips" aria-label="Categorias"></nav>
+  <nav class="apps" id="chips" aria-label="Categorias"></nav>
   <div class="car" id="car">
     <div class="slides" id="slides" tabindex="0" aria-label="Ofertas em destaque"></div>
     <button class="nav l" type="button" id="prev" aria-label="Banner anterior">‹</button>
@@ -204,8 +213,8 @@ footer p{margin:4px 0}
     <div class="dots" id="dots"></div>
   </div>
   <div id="shelves"></div>
-  <section class="sec">
-    <div class="sh"><h2 id="allT">Todos os produtos</h2>
+  <section class="sec" id="lista" hidden>
+    <div class="sh"><div class="lh"><button class="voltar" type="button" id="voltar">‹ Início</button><h2 id="allT">Produtos</h2></div>
       <select id="sort" aria-label="Ordenar"><option value="rel">Mais relevantes</option><option value="lo">Menor preço</option><option value="hi">Maior preço</option><option value="off">Maior desconto</option></select></div>
     <div class="grid" id="grid"></div>
   </section>
@@ -245,12 +254,12 @@ const SAMPLE={
   products:[
     {id:'p1',ex:true,name:'Pijama americano de cetim',cat:'Pijamas',price:119.9,old:159.9,stock:{P:2,M:4,G:0,GG:1},color:'#c98f96',on:true,best:true,img:'',desc:'Cetim com toque macio, calça longa e camisa com botões. Vai bem para presente.'},
     {id:'p2',ex:true,nw:true,name:'Baby doll de algodão estampado',cat:'Pijamas',price:69.9,old:89.9,stock:{P:3,M:5,G:2},color:'#9fb8c9',on:true,best:false,img:'',desc:'Algodão fresquinho para o verão.'},
-    {id:'p3',ex:true,name:'Conjunto de renda com bojo',cat:'Lingeries',price:89.9,old:0,stock:{P:1,M:1,G:0},color:'#6b1d2a',on:true,best:true,img:'',desc:'Sutiã com bojo e calcinha em renda.'},
-    {id:'p4',ex:true,nw:true,name:'Body de renda',cat:'Lingeries',price:79.9,old:99.9,stock:{P:4,M:4,G:3},color:'#1d1416',on:true,best:false,img:'',desc:''},
+    {id:'p3',ex:true,name:'Conjunto de renda com bojo',cat:'Lingerie',price:89.9,old:0,stock:{P:1,M:1,G:0},color:'#6b1d2a',on:true,best:true,img:'',desc:'Sutiã com bojo e calcinha em renda.'},
+    {id:'p4',ex:true,nw:true,name:'Body de renda',cat:'Lingerie',price:79.9,old:99.9,stock:{P:4,M:4,G:3},color:'#1d1416',on:true,best:false,img:'',desc:''},
     {id:'p5',ex:true,name:'Perfume feminino floral 100 ml',cat:'Perfumes',price:159.9,old:0,stock:{'':6},color:'#e8c7a0',on:true,best:true,img:'',desc:'Notas florais, fixação prolongada.'},
     {id:'p6',ex:true,name:'Perfume masculino amadeirado 100 ml',cat:'Perfumes',price:169.9,old:199.9,stock:{'':2},color:'#3a2a20',on:true,best:false,img:'',desc:''},
-    {id:'p7',ex:true,name:'Vestido midi canelado',cat:'Feminino',price:139.9,old:0,stock:{P:2,M:3,G:1},color:'#c8231b',on:true,best:false,img:'',desc:''},
-    {id:'p8',ex:true,name:'Camisa polo piquet',cat:'Masculino',price:99.9,old:119.9,stock:{P:0,M:3,G:4,GG:2},color:'#2f4a3a',on:true,best:false,img:'',desc:''},
+    {id:'p7',ex:true,name:'Vestido midi canelado',cat:'Roupa feminina',price:139.9,old:0,stock:{P:2,M:3,G:1},color:'#c8231b',on:true,best:false,img:'',desc:''},
+    {id:'p8',ex:true,name:'Camisa polo piquet',cat:'Roupa masculina',price:99.9,old:119.9,stock:{P:0,M:3,G:4,GG:2},color:'#2f4a3a',on:true,best:false,img:'',desc:''},
     {id:'p9',ex:true,name:'Kit presente pijama + body splash',cat:'Presentes',price:149.9,old:0,stock:{P:0,M:0,G:0},color:'#efe3d0',on:true,best:false,img:'',desc:''},
     {id:'p10',ex:true,soon:true,eta:'2026-12-20',name:'Perfume importado feminino 100 ml',cat:'Perfumes',price:249.9,old:0,stock:{'':0},color:'#b98aa0',on:true,best:false,img:'',desc:'Lote novo chegando. Peça para ser avisada e garanta o seu.'}]
 };
@@ -269,7 +278,7 @@ let cart=[];try{cart=JSON.parse(localStorage.getItem(KEY+'.cart'))||[]}catch(e){
 let cup='';try{cup=localStorage.getItem(KEY+'.cup')||''}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'.cart',JSON.stringify(cart));localStorage.setItem(KEY+'.cup',cup);localStorage.setItem(KEY+'.fav',JSON.stringify(favs))}catch(e){toast('Não deu para salvar neste navegador')}};
 
-let pedit=null,cat='*todos',q='',sort='rel',pick={},ship='entrega',first=false,unlocked=false,tab='prod',edit=null,slide=0,oid='',pend=null;
+let pedit=null,cat=null,q='',sort='rel',pick={},ship='entrega',first=false,unlocked=false,tab='prod',edit=null,slide=0,oid='',pend=null;
 
 const stk=(p,z)=>+p.stock[z||'']||0;
 const total=p=>Object.values(p.stock).reduce((a,v)=>a+(+v||0),0);
@@ -301,8 +310,13 @@ const IC={
  outro:'<path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .8-2 2v1"/><path d="M12 11L3 18h18z"/>'};
 const norm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const icFor=c=>{const n=norm(c);return n.includes('pijama')||n.includes('noite')?'pijama':n.includes('linger')||n.includes('intim')?'lingerie':n.includes('perfum')||n.includes('beleza')||n.includes('cosmet')?'perfume':n.includes('mascul')||n.includes('homem')?'masculino':n.includes('femin')||n.includes('mulher')||n.includes('vestido')?'feminino':n.includes('presente')||n.includes('kit')?'presente':'outro'};
+const TC={feminino:['#e0588a','#a8174f'],masculino:['#4a6fb0','#1f3566'],lingerie:['#a8344a','#5a1220'],pijama:['#9b7ae0','#5a3fa8'],perfume:['#e6b866','#b07a1f'],presente:['#ef6a4a','#a8160f'],novo:['#2fb56c','#0e6b3a'],oferta:['#ff8a3d','#d23d0a'],breve:['#6e5a60','#2b1b1e'],fav:['#ff7f9f','#d6336c'],outro:['#a88a78','#5e4638']};
+const slug=t=>norm(t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const svgI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]||IC.outro}</svg>`;
-const SPECIAL={'*todos':'Todos','*novo':'Novidades','*oferta':'Ofertas','*breve':'Em breve','*fav':'Favoritos'};
+const SPECIAL={'*novo':'Novidades','*oferta':'Ofertas','*breve':'Em breve','*fav':'Favoritos'};
+const ORD=['feminino','masculino','lingerie','pijama','perfume','presente','outro'];
+const catList=vis=>[...[...new Set(vis.map(p=>p.cat))].map(c=>[c,icFor(c)]).sort((x,y)=>ORD.indexOf(x[1])-ORD.indexOf(y[1])),...(vis.some(isNew)?[['*novo','novo']]:[]),...(vis.some(p=>avail(p)&&pct(p))?[['*oferta','oferta']]:[]),...(vis.some(p=>p.soon)?[['*breve','breve']]:[]),...(favs.some(id=>vis.some(p=>p.id===id))?[['*fav','fav']]:[])];
+const catName=k=>SPECIAL[k]||k;
 const pct=p=>p.old>p.price?Math.round((1-p.price/p.old)*100):0;
 const parc=p=>{const n=Math.min(+S.cfg.inst||1,Math.floor(p.price/20));return n>=2?`ou ${n}x de ${brl(p.price/n)} sem juros`:''};
 const art=p=>p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}">`:
@@ -326,18 +340,19 @@ function render(){
    <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="#fff" fill-opacity=".12"/><circle cx="100" cy="100" r="66" fill="#fff" fill-opacity=".14"/><text x="100" y="128" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="700" font-size="88" fill="#fff">M</text></svg></div>`).join('');
   $('dots').innerHTML=bs.map((b,i)=>`<button type="button" data-dot="${i}" aria-label="Banner ${i+1}" aria-current="${i===slide}"></button>`).join('');
   const vis=S.products.filter(p=>p.on);
-  const cats=[['*todos','todos'],...(vis.some(isNew)?[['*novo','novo']]:[]),...(vis.some(p=>avail(p)&&pct(p))?[['*oferta','oferta']]:[]),...(vis.some(p=>p.soon)?[['*breve','breve']]:[]),...[...new Set(vis.map(p=>p.cat))].map(c=>[c,icFor(c)]),...(favs.some(id=>vis.some(p=>p.id===id))?[['*fav','fav']]:[])];
-  if(!cats.some(([k])=>k===cat))cat='*todos';
-  $('chips').innerHTML=cats.map(([k,ic])=>`<button class="ci${k==='*oferta'?' hot':''}" type="button" data-cat="${esc(k)}" aria-pressed="${k===cat}"><i>${svgI(ic)}</i>${esc(SPECIAL[k]||k)}</button>`).join('');
-  const t=q.trim().toLowerCase(),filt=cat!=='*todos'||t;
+  const cats=catList(vis);
+  if(cat&&!cats.some(([k])=>k===cat))cat=null;
+  $('chips').innerHTML=cats.map(([k,ic])=>`<button class="app" type="button" data-cat="${esc(k)}"><i style="background:linear-gradient(160deg,${TC[ic][0]},${TC[ic][1]})">${svgI(ic)}</i>${esc(catName(k))}</button>`).join('');
+  const t=q.trim().toLowerCase(),home=!cat&&!t,filt=!home;
+  $('chips').hidden=!home;$('car').hidden=!home||!bs.length;$('lista').hidden=home;$('parceiras').hidden=!home;
   const offers=vis.filter(p=>avail(p)&&pct(p)).sort((a,b)=>pct(b)-pct(a)),best=vis.filter(p=>avail(p)&&p.best),news=vis.filter(isNew),soons=vis.filter(p=>p.soon);
   $('shelves').innerHTML=filt?'':[news.length?`<section class="sec"><div class="sh"><h2>✨ Novidades</h2></div><div class="shelf">${news.map(card).join('')}</div></section>`:'',
     soons.length?`<section class="sec"><div class="sh"><h2>⏳ Chega em breve</h2></div><div class="shelf">${soons.map(card).join('')}</div></section>`:'',offers.length?`<section class="sec"><div class="sh"><h2>🔥 Ofertas da semana</h2></div><div class="shelf">${offers.map(card).join('')}</div></section>`:'',
     best.length?`<section class="sec"><div class="sh"><h2>⭐ Mais vendidos</h2></div><div class="shelf">${best.map(card).join('')}</div></section>`:''].join('');
-  let list=vis.filter(p=>(cat==='*todos'||p.cat===cat||(cat==='*fav'&&favs.includes(p.id))||(cat==='*novo'&&isNew(p))||(cat==='*breve'&&p.soon)||(cat==='*oferta'&&avail(p)&&pct(p)))&&(!t||(p.name+' '+p.cat+' '+p.desc).toLowerCase().includes(t)));
+  let list=vis.filter(p=>(!cat||p.cat===cat||(cat==='*fav'&&favs.includes(p.id))||(cat==='*novo'&&isNew(p))||(cat==='*breve'&&p.soon)||(cat==='*oferta'&&avail(p)&&pct(p)))&&(!t||(p.name+' '+p.cat+' '+p.desc).toLowerCase().includes(t)));
   const so={lo:(a,b)=>a.price-b.price,hi:(a,b)=>b.price-a.price,off:(a,b)=>pct(b)-pct(a),rel:(a,b)=>(avail(b)-avail(a))||(isNew(b)-isNew(a))||(b.best-a.best)||(pct(b)-pct(a))}[sort];
   list=list.slice().sort(so);
-  $('allT').textContent=t?`Resultados para “${q.trim()}”`:cat==='*todos'?'Todos os produtos':(SPECIAL[cat]||cat);
+  $('allT').textContent=t?`Resultados para “${q.trim()}”`:catName(cat);
   $('grid').innerHTML=list.length?list.map(card).join(''):`<p class="empty">Nada encontrado. Tente outra palavra ou fale com a gente no WhatsApp.</p>`;
   const n=cart.reduce((a,i)=>a+i.q,0);
   $('bagN').hidden=!n;$('bagN').textContent=n;
@@ -563,10 +578,11 @@ async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copiado
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button,a,[data-close]');if(!b)return;const d=b.dataset;
   if(d.close!==undefined){close(b.closest('.dr'));edit=null;pedit=null;return}
-  if(d.cat){cat=d.cat;render();if(cat!=='*todos')$('allT').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
+  if(d.cat){location.hash='c-'+slug(catName(d.cat))}
+  else if(b.id==='voltar'){q='';$('q').value='';location.hash='inicio'}
   else if(d.dot)go(+d.dot);
   else if(b.id==='prev')go(slide-1);else if(b.id==='next')go(slide+1);
-  else if(b.id==='home'){cat='*todos';q='';$('q').value='';render();scrollTo({top:0})}
+  else if(b.id==='home'){q='';$('q').value='';if(location.hash==='#inicio'){cat=null;render();scrollTo({top:0})}else location.hash='inicio'}
   else if(d.open){drawDet(d.open);open('det')}
   else if(d.s){pick[d.p]=d.s;drawDet(d.p)}
   else if(d.srm!==undefined)b.closest('.srow').remove();
@@ -653,7 +669,10 @@ $('sort').addEventListener('change',e=>{sort=e.target.value;render()});
  const m=location.hash.match(/^#cupom-([A-Za-z0-9]+)$/);if(m)c=m[1];
  if(c){c=c.toUpperCase();const k=coupon(c);if(k&&k.on&&!(k.until&&k.until<today())){cup=c;save();setTimeout(()=>toast(`Cupom ${c} ativado: ${k.type==='%'?k.val+'%':brl(+k.val)} OFF 🎉`),300)}}}
 render();
-const hp=()=>{const m=location.hash.match(/^#p-([A-Za-z0-9]+)$/);const p=m&&find(m[1]);if(p&&p.on){drawDet(p.id);open('det')}};
+const hp=()=>{const h=location.hash,m=h.match(/^#p-([A-Za-z0-9]+)$/),c=h.match(/^#c-([a-z0-9-]+)$/);
+  if(m){const p=find(m[1]);if(p&&p.on){drawDet(p.id);open('det')}return}
+  const k=c&&catList(S.products.filter(p=>p.on)).find(([k])=>slug(catName(k))===c[1]);
+  cat=k?k[0]:null;document.querySelectorAll('.dr.on').forEach(d=>close(d));render();scrollTo({top:0})};
 addEventListener('hashchange',hp);hp();
 }
 </script>
