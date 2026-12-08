@@ -1,0 +1,1 @@
+# malagueta-store
