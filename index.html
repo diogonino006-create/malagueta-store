@@ -151,6 +151,11 @@ input,select,textarea{border:2px solid var(--line);border-radius:10px;padding:10
 .adm .th>*{width:100%;height:100%;object-fit:cover}
 .code{font-family:ui-monospace,monospace;font-weight:800;font-size:17px}
 .tabs{display:flex;gap:6px;overflow-x:auto;flex:none}
+.atabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px;padding:4px 0 6px}
+.atabs .app{font-size:12px}.atabs .app i{width:52px;height:52px}.atabs .app svg{width:28px;height:28px}
+.atabs .app[aria-pressed=true]{color:var(--wine2)}.atabs .app[aria-pressed=true] i{outline:3px solid var(--wine2);outline-offset:2px}
+.mg{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;background:var(--soft)}.mg.r{background:#c8231b;color:#fff}.mg.y{background:#f3c64f;color:#2b1b1e}.mg.g{background:#13804a;color:#fff}
+.op{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45}.op p{margin:6px 0}
 .tabs button{flex:none;border:0;border-bottom:3px solid transparent;background:none;padding:8px 10px;min-height:44px;font-weight:700;color:var(--mut)}
 .tabs button[aria-pressed=true]{border-color:var(--wine2);color:var(--wine2)}
 .p{position:relative}
@@ -199,8 +204,8 @@ footer p{margin:4px 0}
       <text x="120" y="152" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-weight="700" font-size="104" fill="#6b1d2a">M</text></svg>
     <b>Malagueta Store</b>
   </button>
-  <input class="search" id="q" type="search" placeholder="Buscar pijama, perfume, lingerie…" aria-label="Buscar produtos">
-  <div style="display:flex;align-items:center;gap:6px"><button class="adm-l" type="button" id="admBtn">Área da loja</button>
+  <input class="search" id="q" type="search" placeholder="Buscar perfume, kit, Lattafa…" aria-label="Buscar produtos">
+  <div style="display:flex;align-items:center;gap:6px"><button class="adm-l" type="button" id="admBtn" hidden>Área da loja</button>
   <button class="bag" type="button" id="openCart" aria-label="Abrir sacola">🛍 <span id="bagT">Sacola</span><i id="bagN" hidden></i></button></div>
 </div></header>
 
@@ -220,7 +225,7 @@ footer p{margin:4px 0}
   </section>
   <section class="sec" id="parceiras" style="padding-bottom:30px"></section>
 </main>
-<footer><div class="wrap"><div id="foot"></div><button class="adm-l" type="button" id="admBtn2" style="color:#fff;padding:0">Área da loja</button></div></footer>
+<footer><div class="wrap"><div id="foot"></div><button class="adm-l" type="button" id="admBtn2" style="color:#fff;padding:0" hidden>Área da loja</button></div></footer>
 
 
 <div class="dr" id="det"><div class="shd" data-close></div><div class="pn" role="dialog" aria-label="Produto" id="detPn"></div></div>
@@ -242,31 +247,22 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const num=v=>{let t=String(v??'').replace(/[^\d.,-]/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(!/^-?\d+\.\d{1,2}$/.test(t))t=t.replace(/\./g,'');return parseFloat(t)};
 const r2=n=>Math.round(n*100)/100;
 
-const SAMPLE={
-  cfg:{ig:'____malagueta.store_',wa:'5535991140604',duda:'5535997755716',fee:8,freeOver:199,inst:3,first:5,addr:'Retirada em Itapeva – MG: combinamos o horário pelo WhatsApp',pin:'1234',low:2,newDays:15,
-    banners:[{t:'Semana do Pijama',s:'Até 25% OFF em pijamas de cetim e algodão',k:0},{t:'Use o cupom INSTA10',s:'10% OFF em toda a loja para quem veio do Instagram',k:1},{t:'Perfumes para presentear',s:'Embalagem de presente grátis em Itapeva',k:2}]},
+const SAMPLE={catv:2,
+  cfg:{ig:'____malagueta.store_',wa:'5535991140604',duda:'5535997755716',fee:8,freeOver:199,inst:3,first:5,addr:'Retirada em Itapeva – MG: combinamos o horário pelo WhatsApp',pin:'1234',pinStaff:'',imp:0,card:3,fix:15,goal:15,low:2,newDays:15,
+    banners:[{t:'Perfumes árabes',s:'Lattafa, Al Wataniah, Armaf e Maison Alhambra',k:0},{t:'Kits de Natal',s:'Prontos para presentear ou montados do seu jeito',k:1},{t:'Use o cupom INSTA10',s:'10% OFF para quem veio do Instagram',k:2}]},
   partners:[
     {id:'pa1',ex:true,name:'Studio de sobrancelhas',svc:'Design de sobrancelhas',desc:'Design com henna, brow lamination e limpeza de pele. Atendimento com hora marcada em Itapeva.',city:'Itapeva – MG',wa:'',ig:'',img:'',price:50,until:'',on:true}],
   coupons:[
     {code:'INSTA10',type:'%',val:10,min:0,until:'',src:'Instagram',on:true},
     {code:'ZAP15',type:'R$',val:15,min:120,until:'',src:'WhatsApp',on:true},
     {code:'NATAL20',type:'%',val:20,min:200,until:'2026-12-25',src:'Instagram',on:true}],
-  products:[
-    {id:'p1',ex:true,name:'Pijama americano de cetim',cat:'Pijamas',price:119.9,old:159.9,stock:{P:2,M:4,G:0,GG:1},color:'#c98f96',on:true,best:true,img:'',desc:'Cetim com toque macio, calça longa e camisa com botões. Vai bem para presente.'},
-    {id:'p2',ex:true,nw:true,name:'Baby doll de algodão estampado',cat:'Pijamas',price:69.9,old:89.9,stock:{P:3,M:5,G:2},color:'#9fb8c9',on:true,best:false,img:'',desc:'Algodão fresquinho para o verão.'},
-    {id:'p3',ex:true,name:'Conjunto de renda com bojo',cat:'Lingerie',price:89.9,old:0,stock:{P:1,M:1,G:0},color:'#6b1d2a',on:true,best:true,img:'',desc:'Sutiã com bojo e calcinha em renda.'},
-    {id:'p4',ex:true,nw:true,name:'Body de renda',cat:'Lingerie',price:79.9,old:99.9,stock:{P:4,M:4,G:3},color:'#1d1416',on:true,best:false,img:'',desc:''},
-    {id:'p5',ex:true,name:'Perfume feminino floral 100 ml',cat:'Perfumes',price:159.9,old:0,stock:{'':6},color:'#e8c7a0',on:true,best:true,img:'',desc:'Notas florais, fixação prolongada.'},
-    {id:'p6',ex:true,name:'Perfume masculino amadeirado 100 ml',cat:'Perfumes',price:169.9,old:199.9,stock:{'':2},color:'#3a2a20',on:true,best:false,img:'',desc:''},
-    {id:'p7',ex:true,name:'Vestido midi canelado',cat:'Roupa feminina',price:139.9,old:0,stock:{P:2,M:3,G:1},color:'#c8231b',on:true,best:false,img:'',desc:''},
-    {id:'p8',ex:true,name:'Camisa polo piquet',cat:'Roupa masculina',price:99.9,old:119.9,stock:{P:0,M:3,G:4,GG:2},color:'#2f4a3a',on:true,best:false,img:'',desc:''},
-    {id:'p9',ex:true,name:'Kit presente pijama + body splash',cat:'Presentes',price:149.9,old:0,stock:{P:0,M:0,G:0},color:'#efe3d0',on:true,best:false,img:'',desc:''},
-    {id:'p10',ex:true,soon:true,eta:'2026-12-20',name:'Perfume importado feminino 100 ml',cat:'Perfumes',price:249.9,old:0,stock:{'':0},color:'#b98aa0',on:true,best:false,img:'',desc:'Lote novo chegando. Peça para ser avisada e garanta o seu.'}]
+  products:[{"id": "yaramoi", "ask": true, "name": "Yara Moi – Lattafa", "cat": "Perfumes femininos", "price": 330, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/yara-moi.jpg", "desc": ""}, {"id": "intrude", "ask": true, "name": "Intrude – Maison Alhambra | 100ml", "cat": "Perfumes femininos", "price": 169.9, "old": 219.9, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/intrude.jpg", "desc": "Inspirado no Dior J’adore."}, {"id": "sabah", "ask": true, "name": "Sabah Al Ward – Al Wataniah | 100ml", "cat": "Perfumes femininos", "price": 299, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/sabah-al-ward.jpg", "desc": ""}, {"id": "sabahsugar", "ask": true, "name": "Sabah Al Ward Sugar – Al Wataniah | 100ml", "cat": "Perfumes femininos", "price": 299, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/sabah-sugar.jpg", "desc": ""}, {"id": "queenroses", "ask": true, "name": "Queen of Roses – Lattafa Pride | 100ml", "cat": "Perfumes femininos", "price": 489.9, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/queen-of-roses.jpg", "desc": "Rosa e pimenta-rosa."}, {"id": "shaghaf", "ask": true, "name": "Shaghaf Al Ward – Al Wataniah | 100ml", "cat": "Perfumes femininos", "price": 299, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/shaghaf.jpg", "desc": ""}, {"id": "yara", "ask": true, "name": "Yara – Lattafa | 100ml", "cat": "Perfumes femininos", "price": 330, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/yara.jpg", "desc": ""}, {"id": "durrat", "ask": true, "name": "Durrat Al Aroos – Al Wataniah", "cat": "Perfumes femininos", "price": 289.9, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/durrat.jpg", "desc": ""}, {"id": "yaraelixir", "ask": true, "name": "Yara Elixir – Lattafa | 100ml", "cat": "Perfumes femininos", "price": 330, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/yara-elixir.jpg", "desc": ""}, {"id": "clubdenuit", "ask": true, "name": "Club de Nuit Intense Man – Armaf", "cat": "Perfumes masculinos", "price": 350, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/club-de-nuit.jpg", "desc": ""}, {"id": "attar", "ask": true, "name": "Attar Al Wesal – Al Wataniah", "cat": "Perfumes masculinos", "price": 319.9, "old": 330, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/attar-al-wesal.jpg", "desc": ""}, {"id": "attargold", "ask": true, "name": "Attar Al Wesal Gold – Al Wataniah", "cat": "Perfumes masculinos", "price": 319.9, "old": 330, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/attar-gold.jpg", "desc": ""}, {"id": "stallion", "ask": true, "name": "Stallion Pour Homme – Eau de Parfum", "cat": "Perfumes masculinos", "price": 149.9, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/stallion.jpg", "desc": ""}, {"id": "nebras", "ask": true, "name": "Nebras Elixir – Lattafa Pride", "cat": "Perfumes unissex", "price": 319.9, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/nebras-elixir.jpg", "desc": ""}, {"id": "watani", "ask": true, "name": "Watani – Al Wataniah | 100ml", "cat": "Perfumes unissex", "price": 319.9, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/watani.jpg", "desc": ""}, {"id": "afeef", "ask": true, "name": "Afeef – Lattafa", "cat": "Perfumes unissex", "price": 489.9, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/afeef.jpg", "desc": ""}, {"id": "amerrat", "ask": true, "name": "Amerrat – Lattafa", "cat": "Perfumes unissex", "price": 319.9, "old": 349.9, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/amerrat.jpg", "desc": ""}, {"id": "faraon", "ask": true, "name": "Faraon", "cat": "Perfumes unissex", "price": 150, "old": 210, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/faraon.jpg", "desc": ""}, {"id": "kitsabah", "ask": true, "name": "Kit Sabah (Sabah Al Ward + Sabah Al Ward Sugar)", "cat": "Kits e presentes", "price": 500, "old": 660, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/kit-sabah.jpg", "desc": ""}, {"id": "kityara", "ask": true, "name": "Kit Yara – Lattafa", "cat": "Kits e presentes", "price": 479, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/kit-yara.jpg", "desc": ""}, {"id": "kitkingdom", "ask": true, "name": "The Kingdom – Lattafa (kit masculino)", "cat": "Kits e presentes", "price": 479.9, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/kit-kingdom.jpg", "desc": ""}, {"id": "kitzaad", "ask": true, "name": "Kit presente Zaad – O Boticário", "cat": "Kits e presentes", "price": 350, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/kit-zaad.jpg", "desc": ""}, {"id": "kitclash", "ask": true, "name": "Kit Clash – O Boticário", "cat": "Kits e presentes", "price": 319.9, "old": 330, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/kit-clash.jpg", "desc": ""}, {"id": "kitferrari", "ask": true, "name": "Kit Ferrari Black", "cat": "Kits e presentes", "price": 299, "old": 330, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/kit-ferrari.jpg", "desc": ""}, {"id": "kitrose", "ask": true, "name": "Kit presente de Natal Eudora Rosé", "cat": "Kits e presentes", "price": 279.9, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/kit-eudora-rose.jpg", "desc": ""}, {"id": "kiteudorah", "ask": true, "name": "Kit Eudora H", "cat": "Kits e presentes", "price": 229.9, "old": 249, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/kit-eudora-h.jpg", "desc": ""}, {"id": "kitdiva", "ask": true, "name": "Kit presente Eudora Diva Esplêndida", "cat": "Kits e presentes", "price": 210, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/kit-diva.jpg", "desc": ""}, {"id": "kitcelebre", "ask": true, "name": "Kit Celebre", "cat": "Kits e presentes", "price": 209, "old": 220, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/kit-celebre.jpg", "desc": ""}, {"id": "kitsiage", "ask": true, "name": "Kit Siage – Eudora", "cat": "Kits e presentes", "price": 169.9, "old": 180, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/kit-siage.jpg", "desc": ""}, {"id": "kitkissme", "ask": true, "name": "Kit presente Eudora Kiss Me Cabernet", "cat": "Kits e presentes", "price": 159.9, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/kit-kiss-me.jpg", "desc": ""}, {"id": "combopulse", "ask": true, "name": "Combo Eudora Pulse Action (masculino)", "cat": "Kits e presentes", "price": 159.9, "old": 0, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/combo-pulse.jpg", "desc": ""}, {"id": "kitsprontos", "ask": true, "name": "Kits prontos para presentear ou personalizar", "cat": "Kits e presentes", "price": 149.9, "old": 289.9, "stock": {"": 0}, "color": "#efe3d0", "on": true, "best": false, "img": "img/kits-prontos.jpg", "desc": "Montamos o kit do seu jeito: fale com a gente no WhatsApp."}]
 };
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||typeof S!=='object'||!Array.isArray(S.products))S=clone(SAMPLE);
 S.products=S.products.filter(p=>p&&typeof p==='object'&&p.id);
+if(S.catv!==2){if(S.products.every(p=>p.ex)){S.products=clone(SAMPLE.products);if(S.cfg&&S.cfg.banners&&S.cfg.banners[0]&&S.cfg.banners[0].t==='Semana do Pijama')S.cfg.banners=clone(SAMPLE.cfg.banners)}S.catv=2}
 S.cfg={...clone(SAMPLE.cfg),...(S.cfg&&typeof S.cfg==='object'?S.cfg:{})};if(!S.cfg.banners)S.cfg.banners=clone(SAMPLE.cfg.banners);
 if(!Array.isArray(S.coupons))S.coupons=clone(SAMPLE.coupons);
 S.products.forEach(p=>{p.name=String(p.name||'Produto');p.cat=String(p.cat||'Outros');p.price=+p.price||0;p.old=+p.old||0;p.color=p.color||'#6b1d2a';p.on=p.on!==false;p.desc=p.desc||'';p.best=!!p.best;if(!p.stock){p.stock={};(p.sizes&&p.sizes.length?p.sizes:['']).forEach(z=>p.stock[z]=p.on?3:0);p.on=true}p.sizes=Object.keys(p.stock).filter(Boolean)});
@@ -281,7 +277,7 @@ if(!Array.isArray(cart))cart=[];
 let cup='';try{cup=localStorage.getItem(KEY+'.cup')||''}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'.cart',JSON.stringify(cart));localStorage.setItem(KEY+'.cup',cup);localStorage.setItem(KEY+'.fav',JSON.stringify(favs))}catch(e){toast('Não deu para salvar neste navegador')}};
 
-let pedit=null,cat=null,q='',sort='rel',pick={},ship='entrega',first=false,unlocked=false,tab='prod',edit=null,slide=0,oid='',pend=null;
+let pedit=null,cat=null,q='',sort='rel',pick={},ship='entrega',first=false,role='',tab='prod',edit=null,slide=0,oid='',pend=null;
 
 const stk=(p,z)=>+p.stock[z||'']||0;
 const total=p=>Object.values(p.stock).reduce((a,v)=>a+(+v||0),0);
@@ -291,7 +287,8 @@ const avail=p=>p.on&&!p.soon&&total(p)>0;
 const isNew=p=>!p.soon&&(p.nw||(p.added&&addDays(p.added,+S.cfg.newDays||0)>=today()));
 const dbr=d=>d?d.split('-').reverse().slice(0,2).join('/'):'';
 const wa=t=>'https://wa.me/'+S.cfg.wa.replace(/\D/g,'')+'?text='+encodeURIComponent(t);
-const notify=p=>wa(p.soon?`Olá, Malagueta Store! Quero reservar "${p.name}" quando chegar. Pode me avisar?`:`Olá, Malagueta Store! Pode me avisar quando "${p.name}" voltar ao estoque?`);
+const ok2=p=>avail(p)||(p.on&&p.ask&&!p.soon);
+const notify=p=>wa(p.ask&&!p.soon&&!avail(p)?`Olá, Malagueta Store! Quero "${p.name}" (${brl(p.price)}). Tem disponível?`:p.soon?`Olá, Malagueta Store! Quero reservar "${p.name}" quando chegar. Pode me avisar?`:`Olá, Malagueta Store! Pode me avisar quando "${p.name}" voltar ao estoque?`);
 const waTo=(n,t)=>'https://wa.me/'+String(n).replace(/\D/g,'')+'?text='+encodeURIComponent(t);
 const fone=n=>{const d=String(n||'').replace(/\D/g,'').replace(/^55/,'');return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d};
 const addDays=(str,n)=>{const d=str?new Date(str+'T12:00'):new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -310,28 +307,44 @@ const IC={
  feminino:'<path d="M9 3l-1 4 2 3-5 11h14l-5-11 2-3-1-4"/><path d="M9 3c1 1.5 5 1.5 6 0"/>',
  masculino:'<path d="M8 3l4 3 4-3 5 4-3 3-1-1v12H7V9l-1 1-3-3z"/><path d="M12 6v4"/>',
  presente:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12M12 9c-2-5-7-4-5-1 1 1 5 1 5 1zm0 0c2-5 7-4 5-1-1 1-5 1-5 1z"/>',
- outro:'<path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .8-2 2v1"/><path d="M12 11L3 18h18z"/>'};
+ outro:'<path d="M12 6a2 2 0 1 1 2 2c-1 0-2 .8-2 2v1"/><path d="M12 11L3 18h18z"/>',
+ perfumem:'<rect x="6" y="9" width="12" height="12" rx="1.5"/><path d="M9 9V5h6v4M9 15h6"/>',
+ perfumeu:'<path d="M8 9h8l2 4v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6z"/><path d="M10 9V6h4v3M12 6V3M10 15.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/>',
+ estoque:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+ vendas:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+ lucro:'<path d="M4 20h16"/><path d="M6 16l4-5 3 3 5-7"/><path d="M15 7h3v3"/>',
+ cupom:'<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/><path d="M9 9l6 6"/>',
+ parceira:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4a3 3 0 0 1 0 6M21 20c0-2.6-1.6-4.8-4-5.6"/>',
+ banner:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M7 21h10M8 9h8M8 13h5"/>',
+ loja:'<path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10M10 20v-5h4v5"/>'};
 const norm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const icFor=c=>{const n=norm(c);return n.includes('pijama')||n.includes('noite')?'pijama':n.includes('linger')||n.includes('intim')?'lingerie':n.includes('perfum')||n.includes('beleza')||n.includes('cosmet')?'perfume':n.includes('mascul')||n.includes('homem')?'masculino':n.includes('femin')||n.includes('mulher')||n.includes('vestido')?'feminino':n.includes('presente')||n.includes('kit')?'presente':'outro'};
-const TC={feminino:['#e0588a','#a8174f'],masculino:['#4a6fb0','#1f3566'],lingerie:['#a8344a','#5a1220'],pijama:['#9b7ae0','#5a3fa8'],perfume:['#e6b866','#b07a1f'],presente:['#ef6a4a','#a8160f'],novo:['#2fb56c','#0e6b3a'],oferta:['#ff8a3d','#d23d0a'],breve:['#6e5a60','#2b1b1e'],fav:['#ff7f9f','#d6336c'],outro:['#a88a78','#5e4638']};
+const icFor=c=>{const n=norm(c);return n.includes('pijama')||n.includes('noite')?'pijama':n.includes('linger')||n.includes('intim')?'lingerie':n.includes('perfum')&&(n.includes('mascul')||n.includes('homem'))?'perfumem':n.includes('perfum')&&n.includes('uniss')?'perfumeu':n.includes('perfum')||n.includes('beleza')||n.includes('cosmet')?'perfume':n.includes('mascul')||n.includes('homem')?'masculino':n.includes('femin')||n.includes('mulher')||n.includes('vestido')?'feminino':n.includes('presente')||n.includes('kit')?'presente':'outro'};
+const TC={feminino:['#e0588a','#a8174f'],masculino:['#4a6fb0','#1f3566'],lingerie:['#a8344a','#5a1220'],pijama:['#9b7ae0','#5a3fa8'],perfume:['#e6b866','#b07a1f'],presente:['#ef6a4a','#a8160f'],novo:['#2fb56c','#0e6b3a'],oferta:['#ff8a3d','#d23d0a'],breve:['#6e5a60','#2b1b1e'],fav:['#ff7f9f','#d6336c'],perfumem:['#3a3f4a','#111418'],perfumeu:['#4fb3a6','#1d6b62'],estoque:['#8a6a4a','#4a3220'],vendas:['#2fb56c','#0e6b3a'],lucro:['#e6b866','#b07a1f'],cupom:['#ff8a3d','#d23d0a'],parceira:['#e0588a','#a8174f'],banner:['#4a6fb0','#1f3566'],loja:['#6e5a60','#2b1b1e'],outro:['#a88a78','#5e4638']};
 const slug=t=>norm(t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const svgI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]||IC.outro}</svg>`;
 const SPECIAL={'*novo':'Novidades','*oferta':'Ofertas','*breve':'Em breve','*fav':'Favoritos'};
-const ORD=['feminino','masculino','lingerie','pijama','perfume','presente','outro'];
-const catList=vis=>[...[...new Set(vis.map(p=>p.cat))].map(c=>[c,icFor(c)]).sort((x,y)=>ORD.indexOf(x[1])-ORD.indexOf(y[1])),...(vis.some(isNew)?[['*novo','novo']]:[]),...(vis.some(p=>avail(p)&&pct(p))?[['*oferta','oferta']]:[]),...(vis.some(p=>p.soon)?[['*breve','breve']]:[]),...(favs.some(id=>vis.some(p=>p.id===id))?[['*fav','fav']]:[])];
+const ORD=['perfume','perfumem','perfumeu','presente','feminino','masculino','lingerie','pijama','outro'];
+const catList=vis=>[...[...new Set(vis.map(p=>p.cat))].map(c=>[c,icFor(c)]).sort((x,y)=>ORD.indexOf(x[1])-ORD.indexOf(y[1])),...(vis.some(isNew)?[['*novo','novo']]:[]),...(vis.some(p=>ok2(p)&&pct(p))?[['*oferta','oferta']]:[]),...(vis.some(p=>p.soon)?[['*breve','breve']]:[]),...(favs.some(id=>vis.some(p=>p.id===id))?[['*fav','fav']]:[])];
 const catName=k=>SPECIAL[k]||k;
 const pct=p=>p.old>p.price?Math.round((1-p.price/p.old)*100):0;
 const parc=p=>{const n=Math.min(+S.cfg.inst||1,Math.floor(p.price/20));return n>=2?`ou ${n}x de ${brl(p.price/n)} sem juros`:''};
 const art=p=>p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}">`:
  `<svg viewBox="0 0 200 250" role="img" aria-label="${esc(p.name)}"><rect width="200" height="250" fill="${esc(p.color)}"/>${p.cat==='Perfumes'?'<rect x="88" y="50" width="24" height="26" rx="4" fill="#fff" fill-opacity=".45"/><rect x="55" y="76" width="90" height="120" rx="18" fill="#fff" fill-opacity=".25"/><rect x="70" y="118" width="60" height="34" rx="4" fill="#fff" fill-opacity=".35"/>':'<path d="M70 40h60l30 30-20 18-10-10v152H70V78L60 88 40 70z" fill="#fff" fill-opacity=".22"/><path d="M85 40q15 14 30 0" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none"/>'}</svg>`;
 const badges=p=>`<div class="bdg">${isNew(p)?'<span class="b4">Novidade</span>':''}${pct(p)?`<span>-${pct(p)}%</span>`:''}${p.best?'<span class="b2">Mais vendido</span>':''}${avail(p)&&total(p)<=(+S.cfg.low||0)?'<span class="b3">Últimas unidades</span>':''}</div>`;
-const card=p=>{const ok=avail(p),fv=favs.includes(p.id);return `<article class="p"><button class="ph" type="button" data-open="${p.id}" aria-label="Ver ${esc(p.name)}">${art(p)}${badges(p)}${p.soon?`<div class="soon">⏳ Chega em breve${p.eta?' · previsão '+dbr(p.eta):''}</div>`:ok?'':'<div class="off">Esgotado</div>'}</button>
+const card=p=>{const ok=avail(p),fv=favs.includes(p.id);return `<article class="p"><button class="ph" type="button" data-open="${p.id}" aria-label="Ver ${esc(p.name)}">${art(p)}${badges(p)}${p.soon?`<div class="soon">⏳ Chega em breve${p.eta?' · previsão '+dbr(p.eta):''}</div>`:ok||p.ask?'':'<div class="off">Esgotado</div>'}</button>
  <button class="fav" type="button" data-fav="${p.id}" aria-pressed="${fv}" aria-label="${fv?'Tirar dos':'Pôr nos'} favoritos">${fv?'♥':'♡'}</button>
  <div class="pb">${p.old>p.price?`<span class="old">${brl(p.old)}</span>`:''}<span class="now">${brl(p.price)}${pct(p)?`<small>${pct(p)}% OFF</small>`:''}</span>
  ${parc(p)?`<span class="inst">${parc(p)}</span>`:''}${S.cfg.freeOver&&p.price>=S.cfg.freeOver?'<span class="free">Frete grátis em Itapeva</span>':''}
- <h3>${esc(p.name)}</h3>${ok?`<button class="add" type="button" data-${p.sizes.length?'open':'add'}="${p.id}">${p.sizes.length?'Escolher tamanho':'Adicionar à sacola'}</button>`:`<a class="add ghost" href="${esc(notify(p))}" target="_blank" rel="noopener">${p.soon?'Quero reservar':'Avise-me quando chegar'}</a>`}</div></article>`};
+ <h3>${esc(p.name)}</h3>${ok?`<button class="add" type="button" data-${p.sizes.length?'open':'add'}="${p.id}">${p.sizes.length?'Escolher tamanho':'Adicionar à sacola'}</button>`:`<a class="add ghost" href="${esc(notify(p))}" target="_blank" rel="noopener">${p.soon?'Quero reservar':p.ask?'Pedir pelo WhatsApp':'Avise-me quando chegar'}</a>`}</div></article>`};
 
 const fixCart=()=>{cart=cart.filter(i=>{const p=i&&find(i.id);i.s=String(i.s??'');i.q=Math.floor(+i.q)||0;return p&&avail(p)&&(p.sizes.length?p.sizes.includes(i.s):i.s==='')});cart.forEach(i=>i.q=Math.min(i.q,stk(find(i.id),i.s)));cart=cart.filter(i=>i.q>0)};
+const P2=n=>(Math.round(n*10)/10).toLocaleString('pt-BR')+'%';
+const varPct=()=>(+S.cfg.imp||0)+(+S.cfg.card||0)+(+S.cfg.fix||0);
+const minMk=()=>{const d=100-varPct()-(+S.cfg.goal||0);return d>0?100/d:Infinity};
+const gross=p=>p.cost>0&&p.price>0?(p.price-p.cost)/p.price*100:null;
+const net=(p,off=0)=>{if(!(p.cost>0&&p.price>0))return null;const pr=p.price*(1-off/100);return (pr-p.cost-pr*varPct()/100)/pr*100};
+const mgCls=p=>{const n=net(p);return n===null?'':n<0?'r':n<(+S.cfg.goal||0)?'y':'g'};
+const isOwner=()=>role==='dono';
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000)};
 const find=id=>S.products.find(p=>p.id===id);
 
@@ -349,12 +362,12 @@ function render(){
   $('chips').innerHTML=cats.map(([k,ic])=>`<button class="app" type="button" data-cat="${esc(k)}"><i style="background:linear-gradient(160deg,${TC[ic][0]},${TC[ic][1]})">${svgI(ic)}</i>${esc(catName(k))}</button>`).join('');
   const t=norm(q.trim()),home=!cat&&!t,filt=!home;
   $('chips').hidden=!home;$('car').hidden=!home||!bs.length;$('lista').hidden=home;$('parceiras').hidden=!home;
-  const offers=vis.filter(p=>avail(p)&&pct(p)).sort((a,b)=>pct(b)-pct(a)),best=vis.filter(p=>avail(p)&&p.best),news=vis.filter(isNew),soons=vis.filter(p=>p.soon);
+  const offers=vis.filter(p=>ok2(p)&&pct(p)).sort((a,b)=>pct(b)-pct(a)),best=vis.filter(p=>avail(p)&&p.best),news=vis.filter(isNew),soons=vis.filter(p=>p.soon);
   $('shelves').innerHTML=filt?'':!vis.length?`<p class="empty" style="text-align:center;padding:40px 10px">Estamos preparando a vitrine. Em breve, novidades por aqui! 🌶️</p>`:[news.length?`<section class="sec"><div class="sh"><h2>✨ Novidades</h2></div><div class="shelf">${news.map(card).join('')}</div></section>`:'',
     soons.length?`<section class="sec"><div class="sh"><h2>⏳ Chega em breve</h2></div><div class="shelf">${soons.map(card).join('')}</div></section>`:'',offers.length?`<section class="sec"><div class="sh"><h2>🔥 Ofertas da semana</h2></div><div class="shelf">${offers.map(card).join('')}</div></section>`:'',
     best.length?`<section class="sec"><div class="sh"><h2>⭐ Mais vendidos</h2></div><div class="shelf">${best.map(card).join('')}</div></section>`:''].join('');
-  let list=vis.filter(p=>(!cat||p.cat===cat||(cat==='*fav'&&favs.includes(p.id))||(cat==='*novo'&&isNew(p))||(cat==='*breve'&&p.soon)||(cat==='*oferta'&&avail(p)&&pct(p)))&&(!t||norm(p.name+' '+p.cat+' '+p.desc).includes(t)));
-  const so={lo:(a,b)=>a.price-b.price,hi:(a,b)=>b.price-a.price,off:(a,b)=>pct(b)-pct(a),rel:(a,b)=>(avail(b)-avail(a))||(isNew(b)-isNew(a))||(b.best-a.best)||(pct(b)-pct(a))}[sort];
+  let list=vis.filter(p=>(!cat||p.cat===cat||(cat==='*fav'&&favs.includes(p.id))||(cat==='*novo'&&isNew(p))||(cat==='*breve'&&p.soon)||(cat==='*oferta'&&ok2(p)&&pct(p)))&&(!t||norm(p.name+' '+p.cat+' '+p.desc).includes(t)));
+  const so={lo:(a,b)=>a.price-b.price,hi:(a,b)=>b.price-a.price,off:(a,b)=>pct(b)-pct(a),rel:(a,b)=>(ok2(b)-ok2(a))||(isNew(b)-isNew(a))||(b.best-a.best)||(pct(b)-pct(a))}[sort];
   list=list.slice().sort(so);
   $('allT').textContent=t?`Resultados para “${q.trim()}”`:catName(cat);
   $('grid').innerHTML=list.length?list.map(card).join(''):`<p class="empty">Nada encontrado. Tente outra palavra ou fale com a gente no WhatsApp.</p>`;
@@ -398,7 +411,7 @@ function add(id){
 
 function stockLine(p,sel){
   if(p.soon)return `<span class="stk ok">⏳ Chega em breve${p.eta?' · previsão '+dbr(p.eta):''}</span>`;
-  if(!avail(p))return '<span class="stk">Esgotado</span>';
+  if(!avail(p))return p.ask?'<span class="stk ok">Confirme a disponibilidade pelo WhatsApp</span>':'<span class="stk">Esgotado</span>';
   if(p.sizes.length&&!sel)return `<span class="note">${total(p)} peças em estoque. Escolha o tamanho.</span>`;
   const n=stk(p,p.sizes.length?sel:'');
   return n<1?'<span class="stk">Esgotado neste tamanho</span>':n<=(+S.cfg.low||0)?`<span class="stk">Restam só ${n}!</span>`:`<span class="stk ok">${n} disponíveis</span>`}
@@ -410,7 +423,7 @@ function drawDet(id){const p=find(id);if(!p)return;const sel=pick[id];
   ${parc(p)?`<span class="inst">${parc(p)}</span><br>`:''}${S.cfg.freeOver?`<span class="free">Frete grátis em Itapeva nas compras acima de ${brl(+S.cfg.freeOver)}</span>`:''}</div>
   ${p.sizes.length?`<div><b>Tamanho${sel?': '+esc(sel):''}</b><div class="sizes" style="margin-top:6px">${p.sizes.map(s=>`<button class="sz" type="button" data-p="${p.id}" data-s="${esc(s)}" aria-pressed="${sel===s}" ${stk(p,s)<1?'disabled':''}>${esc(s)}</button>`).join('')}</div></div>`:''}
   ${stockLine(p,sel)}
-  ${avail(p)?`<button class="big w" type="button" data-addc="${p.id}">Adicionar à sacola</button><button class="big" type="button" data-buy="${p.id}">Comprar agora</button>`:`<a class="big w" href="${esc(notify(p))}" target="_blank" rel="noopener">${p.soon?'Quero reservar quando chegar':'Avise-me quando chegar'}</a>`}
+  ${avail(p)?`<button class="big w" type="button" data-addc="${p.id}">Adicionar à sacola</button><button class="big" type="button" data-buy="${p.id}">Comprar agora</button>`:`<a class="big w" href="${esc(notify(p))}" target="_blank" rel="noopener">${p.soon?'Quero reservar quando chegar':p.ask?'Pedir pelo WhatsApp':'Avise-me quando chegar'}</a>`}
   <div class="seg"><button type="button" data-fav="${p.id}" aria-pressed="${favs.includes(p.id)}">${favs.includes(p.id)?'♥ Nos favoritos':'♡ Favoritar'}</button><button type="button" data-share="${p.id}">Copiar link</button></div>
   ${p.desc?`<p style="margin:0">${esc(p.desc)}</p>`:''}<p class="note">Dúvida de tamanho? Fale com a gente no WhatsApp antes de comprar.</p>`;}
 
@@ -465,7 +478,7 @@ function readRows(){const st={};document.querySelectorAll('#srows .srow').forEac
 function parseOrder(t){const it=[],bad=[];
   t.split('\n').forEach(l=>{const m=l.match(/^\s*[•*-]?\s*(\d+)x\s+(.+?)(?:\s+\(tam\.\s*([^)]+)\))?:\s*R\$/);if(!m)return;
     const p=S.products.find(x=>x.name.toLowerCase()===m[2].trim().toLowerCase());if(!p){bad.push(m[2].trim());return}
-    it.push({id:p.id,n:p.name,s:(m[3]||'').trim(),q:+m[1],pr:p.price})});
+    it.push({id:p.id,n:p.name,s:(m[3]||'').trim(),q:+m[1],pr:p.price,cu:+p.cost||0})});
   const tm=t.match(/Total:\s*R\$\s*([\d.]+,\d{2})/),cm=t.match(/Cupom\s+([A-Z0-9]+)/),om=t.match(/Pedido nº\s*([A-Z0-9]+)/);
   return {it,bad,t:tm?num(tm[1]):it.reduce((a,i)=>a+i.q*i.pr,0),c:cm?cm[1]:'',o:om?om[1]:''}}
 function drawPrev(){const P=pend,el=$('pprev');if(!P.it.length){el.innerHTML='<p class="err">Não achei itens nessa mensagem. Cole a mensagem inteira do pedido.</p>';return}
@@ -476,8 +489,9 @@ function drawPrev(){const P=pend,el=$('pprev');if(!P.it.length){el.innerHTML='<p
   <button class="big w" type="button" id="pok">Confirmar e descontar do estoque</button>`}
 function drawAdmin(){
   const P=$('admPn'),X='<button class="x" data-close aria-label="Fechar">×</button>';
-  if(!unlocked){P.innerHTML=`<h2>Área da loja ${X}</h2><label for="pin">Senha<input id="pin" type="password" inputmode="numeric"></label><p class="err" id="perr"></p>
-    <button class="big w" type="button" id="enter">Entrar</button><p class="note">Senha de exemplo: 1234. Troque na aba Loja.</p>`;return}
+  if(!role){P.innerHTML=`<h2>Área da loja ${X}</h2><label for="pin">Senha<input id="pin" type="password" inputmode="numeric"></label><p class="err" id="perr"></p>
+    <button class="big w" type="button" id="enter">Entrar</button><p class="note">Senha de exemplo: 1234. Troque no ícone Loja.</p>`;return}
+  if(!isOwner()&&!['prod','ven'].includes(tab))tab='ven';
   if(pedit){const x=pedit;P.innerHTML=`<h2>${x._new?'Nova parceira':'Editar parceira'} <button class="x" type="button" id="pback" aria-label="Voltar">←</button></h2>
     <div class="pc" style="grid-template-columns:72px 1fr"><div class="av">${pav(x)}</div><label for="pi">Foto ou logo<input id="pi" type="file" accept="image/*"></label></div>
     <label for="pn">Nome<input id="pn" value="${esc(x.name)}" placeholder="Ex.: Ana Sobrancelhas"></label>
@@ -497,6 +511,8 @@ function drawAdmin(){
     <label for="en">Nome<input id="en" value="${esc(p.name)}"></label>
     <div class="row"><label for="ep">Preço de venda (R$)<input id="ep" inputmode="decimal" value="${p.price?String(p.price).replace('.',','):''}"></label>
     <label for="eold">Preço antigo "de" (opcional)<input id="eold" inputmode="decimal" value="${p.old?String(p.old).replace('.',','):''}"></label></div>
+    <label for="ecu">Preço que você pagou (custo, R$) — só o dono vê<input id="ecu" inputmode="decimal" value="${p.cost?String(p.cost).replace('.',','):''}"></label>
+    <p class="note" id="emg"></p>
     <label for="ec">Categoria<input id="ec" list="cats" value="${esc(p.cat)}"></label>
     <datalist id="cats">${[...new Set(S.products.map(x=>x.cat))].map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
     <div><b style="font-size:14px">Tamanhos e quantidade em estoque</b><p class="note">Um tamanho por linha. Produto sem tamanho (perfume, por exemplo): deixe o tamanho vazio.</p>
@@ -511,27 +527,32 @@ function drawAdmin(){
     <p class="note">Produto novo ganha o selo "Novidade" sozinho por ${esc(S.cfg.newDays)} dias. "Últimas unidades" e "Esgotado" aparecem sozinhos, pelo estoque.</p>
     <p class="err" id="eerr"></p><button class="big w" type="button" id="esave">Salvar produto</button>
     ${p._new?'':'<button class="big ghost" type="button" id="edel">Apagar produto</button>'}`;return}
-  const tabs=`<div class="tabs">${[['prod','Produtos'],['ven','Vendas'],['cup','Cupons'],['par','Parceiras'],['ban','Banners'],['cfg','Loja']].map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div>`;
+  const TABS=isOwner()?[['prod','Estoque','estoque'],['ven','Vendas','vendas'],['luc','Lucro','lucro'],['cup','Cupons','cupom'],['par','Parceiras','parceira'],['ban','Banners','banner'],['cfg','Loja','loja']]:[['prod','Estoque','estoque'],['ven','Vendas','vendas']];
+  const tabs=`<nav class="atabs" aria-label="Seções">${TABS.map(([k,l,ic])=>`<button class="app" type="button" data-tab="${k}" aria-pressed="${tab===k}"><i style="background:linear-gradient(160deg,${TC[ic][0]},${TC[ic][1]})">${svgI(ic)}</i>${l}</button>`).join('')}</nav>`;
   let h='';
-  if(tab==='prod'){const zero=S.products.filter(p=>p.on&&!total(p)),low=S.products.filter(p=>p.on&&total(p)&&Object.values(p.stock).some(v=>+v<=(+S.cfg.low||0)));
-   h=`${S.products.some(p=>p.ex)?`<div class="warn">Os produtos marcados como <b>exemplo</b> são só demonstração.<br><button class="mini" type="button" id="delex" style="margin-top:8px">Apagar todos os exemplos</button></div>`:''}
+  if(tab==='prod'){const ask=S.products.filter(p=>p.on&&p.ask&&!total(p)),zero=S.products.filter(p=>p.on&&!total(p)&&!p.ask),low=S.products.filter(p=>p.on&&total(p)&&Object.values(p.stock).some(v=>+v<=(+S.cfg.low||0)));
+   if(!isOwner()){h=`<p class="note">Quantidades em estoque. Para vender, use o ícone Vendas.</p>`+S.products.map(p=>`<div class="adm"><div class="th">${art(p)}</div><div><b>${esc(p.name)}</b><br><small class="note">${esc(p.cat)} · ${brl(p.price)}${p.on?'':' · oculto'}</small><br>
+   <small>${p.sizes.length?p.sizes.map(z=>`<span class="${stk(p,z)?'':'z'}">${esc(z)}: ${stk(p,z)}</span>`).join(' · '):`<span class="${stk(p,'')?'':'z'}">Estoque: ${stk(p,'')}</span>`}</small></div><div></div></div>`).join('')}
+   else h=`${S.products.some(p=>p.ex)?`<div class="warn">Os produtos marcados como <b>exemplo</b> são só demonstração.<br><button class="mini" type="button" id="delex" style="margin-top:8px">Apagar todos os exemplos</button></div>`:''}
+   ${ask.length?`<div class="warn"><b>${ask.length} produto${ask.length>1?'s':''} sem quantidade cadastrada.</b> Eles aparecem na loja com o botão "Pedir pelo WhatsApp". Toque em Editar e coloque o estoque e o preço de custo.</div>`:''}
    ${zero.length||low.length?`<div class="warn">${zero.length?`<b>${zero.length} esgotado${zero.length>1?'s':''}:</b> ${zero.map(p=>esc(p.name)).join(', ')}<br>`:''}${low.length?`<b>${low.length} com tamanho acabando:</b> ${low.map(p=>esc(p.name)).join(', ')}`:''}</div>`:''}
    <button class="big w" type="button" id="new">+ Novo produto</button>`+S.products.map(p=>`<div class="adm"><div class="th">${art(p)}</div><div><b>${esc(p.name)}</b>${p.ex?' <small class="note">(exemplo)</small>':''}<br><small class="note">${p.soon?'⏳ Em breve · ':''}${isNew(p)?'✨ Novidade · ':''}${esc(p.cat)} · ${brl(p.price)}${pct(p)?` (-${pct(p)}%)`:''}${p.on?'':' · oculto'}</small><br>
+   <small class="note">${p.cost>0?`custo ${brl(p.cost)} · margem <span class="mg ${mgCls(p)}">${P2(gross(p))}</span>`:'<span class="z">sem preço de custo</span>'}</small><br>
    <small>${p.sizes.length?p.sizes.map(z=>`<span class="${stk(p,z)?'':'z'}">${esc(z)}: ${stk(p,z)}</span>`).join(' · '):`<span class="${stk(p,'')?'':'z'}">Estoque: ${stk(p,'')}</span>`}</small></div>
    <div style="display:flex;flex-direction:column;gap:6px"><button class="mini" type="button" data-ed="${p.id}">Editar</button><button class="mini" type="button" data-tg="${p.id}">${p.on?'Ocultar':'Mostrar'}</button></div></div>`).join('')}
   if(tab==='ven'){const m=today().slice(0,7),ms=S.sales.filter(v=>v.d.slice(0,7)===m),fat=ms.reduce((a,v)=>a+v.t,0),pc=ms.reduce((a,v)=>a+v.it.reduce((x,i)=>x+i.q,0),0);
    const by={},top={};ms.forEach(v=>{const k=v.c?v.c+' ('+v.src+')':v.src;by[k]=by[k]||[0,0];by[k][0]++;by[k][1]+=v.t;v.it.forEach(i=>top[i.n]=(top[i.n]||0)+i.q)});
    const opts=S.products.flatMap(p=>(p.sizes.length?p.sizes:['']).map(z=>`<option value="${p.id}|${esc(z)}" ${stk(p,z)?'':'disabled'}>${esc(p.name)}${z?' · '+esc(z):''} (${stk(p,z)} em estoque)</option>`)).join('');
-   h=`<div class="kpi"><div>Faturado no mês<b>${brl(fat)}</b></div><div>Pedidos<b>${ms.length}</b></div><div>Ticket médio<b>${brl(ms.length?fat/ms.length:0)}</b></div><div>Peças vendidas<b>${pc}</b></div></div>
+   h=`${isOwner()?'':'<!--'}<div class="kpi"><div>Faturado no mês<b>${brl(fat)}</b></div><div>Pedidos<b>${ms.length}</b></div><div>Ticket médio<b>${brl(ms.length?fat/ms.length:0)}</b></div><div>Peças vendidas<b>${pc}</b></div></div>${isOwner()?'':'-->'}
    <h2 style="font-size:20px">Baixar pedido do WhatsApp</h2><p class="note">Cole a mensagem do pedido que a cliente mandou. As peças saem do estoque e a venda entra no relatório.</p>
    <textarea id="po" rows="5" aria-label="Mensagem do pedido"></textarea><button class="big w" type="button" id="pread">Ler pedido</button><div id="pprev" style="display:flex;flex-direction:column;gap:10px"></div>
    <h2 style="font-size:20px">Venda no balcão</h2>
    <label for="vp">Produto<select id="vp">${opts}</select></label>
    <div class="row"><label for="vq">Quantidade<input id="vq" inputmode="numeric" value="1"></label></div>
    <button class="big w" type="button" id="vsave">Registrar venda</button>
-   <h2 style="font-size:20px">De onde vieram as vendas (este mês)</h2>${Object.keys(by).length?Object.entries(by).sort((a,b)=>b[1][1]-a[1][1]).map(([k,[n,t]])=>`<div class="lr"><span>${esc(k)}</span><span>${n} pedido${n>1?'s':''} · <b>${brl(t)}</b></span></div>`).join(''):'<p class="note">Nenhuma venda registrada este mês.</p>'}
+   ${isOwner()?'':'<!--'}<h2 style="font-size:20px">De onde vieram as vendas (este mês)</h2>${Object.keys(by).length?Object.entries(by).sort((a,b)=>b[1][1]-a[1][1]).map(([k,[n,t]])=>`<div class="lr"><span>${esc(k)}</span><span>${n} pedido${n>1?'s':''} · <b>${brl(t)}</b></span></div>`).join(''):'<p class="note">Nenhuma venda registrada este mês.</p>'}
    <h2 style="font-size:20px">Mais vendidos (este mês)</h2>${Object.keys(top).length?Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,n])=>`<div class="lr"><span>${esc(k)}</span><span>${n} un.</span></div>`).join(''):'<p class="note">Ainda sem vendas.</p>'}
-   <h2 style="font-size:20px">Últimas vendas</h2>${S.sales.slice(0,15).map((v,i)=>`<div class="lr"><span>${esc(v.d.split('-').reverse().join('/'))} · ${esc(v.c||v.src)}${v.o?' · nº '+esc(v.o):''}<br><small class="note">${v.it.map(x=>x.q+'x '+esc(x.n)+(x.s?' '+esc(x.s):'')).join(', ')}</small></span><span><b>${brl(v.t)}</b><br><button class="mini" type="button" data-vu="${i}">Desfazer</button></span></div>`).join('')||'<p class="note">Nenhuma venda ainda.</p>'}`}
+   ${isOwner()?'':'-->'}<h2 style="font-size:20px">Últimas vendas</h2>${S.sales.slice(0,15).map((v,i)=>`<div class="lr"><span>${esc(v.d.split('-').reverse().join('/'))} · ${esc(v.c||v.src)}${v.o?' · nº '+esc(v.o):''}<br><small class="note">${v.it.map(x=>x.q+'x '+esc(x.n)+(x.s?' '+esc(x.s):'')).join(', ')}</small></span><span><b>${brl(v.t)}</b>${isOwner()?`<br><button class="mini" type="button" data-vu="${i}">Desfazer</button>`:''}</span></div>`).join('')||'<p class="note">Nenhuma venda ainda.</p>'}`}
   if(tab==='par'){const act=S.partners.filter(x=>pLive(x)&&!x.ex),mrr=act.reduce((a,x)=>a+(+x.price||0),0),soon=S.partners.filter(x=>x.on&&x.until&&x.until>=today()&&x.until<=addDays('',5));
    h=`<div class="kpi"><div>Parceiras no app<b>${act.length}</b></div><div>Recebe por mês<b>${brl(mrr)}</b></div></div>
    ${soon.length?`<div class="warn"><b>Vence nos próximos 5 dias:</b> ${soon.map(x=>esc(x.name)).join(', ')}</div>`:''}
@@ -556,6 +577,7 @@ function drawAdmin(){
     <div class="row"><label for="nm">Compra mínima (R$)<input id="nm" inputmode="decimal" placeholder="0"></label>
     <label for="nu">Válido até (opcional)<input id="nu" type="date"></label></div>
     <p class="err" id="nerr"></p><button class="big w" type="button" id="csave2">Criar cupom</button>`}
+  if(tab==='luc')h=lucro();
   if(tab==='ban')h=`<p class="note">Os banners passam sozinhos no topo da loja. Deixe o título vazio para esconder.</p>`+S.cfg.banners.map((b,i)=>`<div class="adm c" style="grid-template-columns:1fr"><label for="bt${i}">Banner ${i+1}: título<input id="bt${i}" value="${esc(b.t)}"></label>
     <label for="bs${i}">Texto<input id="bs${i}" value="${esc(b.s)}"></label><label for="bk${i}">Cor<select id="bk${i}">${['Vinho','Pimenta','Escuro'].map((n,k)=>`<option value="${k}" ${+b.k===k?'selected':''}>${n}</option>`).join('')}</select></label></div>`).join('')+`<button class="big w" type="button" id="bsave">Salvar banners</button>`;
   if(tab==='cfg')h=`<label for="cw">WhatsApp da loja (só números, com 55 e DDD)<input id="cw" inputmode="numeric" value="${esc(S.cfg.wa)}"></label>
@@ -568,20 +590,48 @@ function drawAdmin(){
     <label for="cdu">WhatsApp de atendimento (Duda)<input id="cdu" inputmode="numeric" value="${esc(S.cfg.duda||'')}"></label>
     <label for="cnd">Produto novo fica com selo "Novidade" por quantos dias<input id="cnd" inputmode="numeric" value="${esc(S.cfg.newDays)}"></label>
     <label for="cr">Aviso de retirada<input id="cr" value="${esc(S.cfg.addr)}"></label>
-    <label for="ck">Senha da área da loja<input id="ck" value="${esc(S.cfg.pin)}"></label>
+    <label for="ck">Senha do dono (você e a Duda)<input id="ck" value="${esc(S.cfg.pin)}"></label>
+    <label for="ckst">Senha da equipe (vê estoque e registra vendas; não vê custo nem lucro). Vazio = sem acesso<input id="ckst" value="${esc(S.cfg.pinStaff||'')}"></label>
+    <p class="note">Para entrar, abra o link da loja com <b>#loja</b> no fim (…/malagueta-store/#loja) e salve na tela inicial. As clientes não veem o botão da área da loja.</p>
     <button class="big w" type="button" id="cfsave">Salvar</button>
     <h2 style="font-size:20px">Backup</h2><p class="note">Os dados ficam neste aparelho. Copie o backup para guardar ou passar para outro celular.</p>
     <textarea id="bk" rows="3" spellcheck="false"></textarea>
     <div class="seg"><button type="button" id="bcopy">Copiar backup</button><button type="button" id="bload">Carregar colado</button></div>
     <button class="mini" type="button" id="reset">Voltar aos exemplos</button>`;
-  P.innerHTML=`<h2>Área da loja ${X}</h2>${tabs}${h}`;
+  P.innerHTML=`<h2>${isOwner()?'Área da loja':'Área da equipe'} ${X}</h2><p class="note" style="margin:-6px 0 0">Entrou como <b>${isOwner()?'dono':'equipe'}</b> · <button class="mini" type="button" id="logout">Sair</button></p>${tabs}${h}`;
 }
+function lucro(){const c=S.cfg,ps=S.products.filter(p=>!p.ex||p.cost>0),wc=ps.filter(p=>p.cost>0&&p.price>0),mk=minMk(),goal=+c.goal||0;
+  const avgG=wc.length?wc.reduce((a,p)=>a+gross(p),0)/wc.length:0,avgMk=wc.length?wc.reduce((a,p)=>a+p.price/p.cost,0)/wc.length:0,avgN=wc.length?wc.reduce((a,p)=>a+net(p),0)/wc.length:0;
+  const loss=wc.filter(p=>net(p)<0),low=wc.filter(p=>net(p)>=0&&net(p)<goal),hi=wc.filter(p=>p.price/p.cost>=3.5);
+  const cups=S.coupons.filter(x=>x.on&&x.type==='%'&&!(x.until&&x.until<today())),maxC=Math.max(0,...cups.map(x=>+x.val),+c.first||0),cupLoss=maxC?wc.filter(p=>net(p,maxC)<0):[];
+  const m=today().slice(0,7),ms=S.sales.filter(v=>v.d.slice(0,7)===m),fat=ms.reduce((a,v)=>a+v.t,0),cmv=ms.reduce((a,v)=>a+v.it.reduce((x,i)=>x+(+i.cu||0)*i.q,0),0),semC=ms.some(v=>v.it.some(i=>!(+i.cu>0)));
+  const op=[];
+  if(!wc.length)op.push('Coloque o <b>preço que você pagou</b> em cada produto (Estoque → Editar) para eu calcular a margem e dar a opinião.');
+  else{
+   op.push(`Na média, você vende por <b>${(Math.round(avgMk*100)/100).toLocaleString('pt-BR')}x o custo</b> (margem bruta ${P2(avgG)}). Depois de impostos, maquininha e despesas da loja, sobram cerca de <b>${P2(avgN)}</b> de lucro de verdade por venda. Sua meta é ${P2(goal)}.`);
+   op.push(avgN<0?'⚠️ <b>Na média você está pagando para vender.</b> Os preços não cobrem as despesas. Reveja antes de abrir.':avgN<goal?'Na média você lucra, mas <b>abaixo da meta</b>. Suba o preço dos produtos em amarelo e vermelho ou negocie custo menor com o fornecedor.':'Na média os preços estão <b>saudáveis</b> para a meta que você definiu.');
+   if(loss.length)op.push(`🔴 <b>${loss.length} produto${loss.length>1?'s':''} com prejuízo</b>: ${loss.map(p=>esc(p.name)).join(', ')}.`);
+   if(low.length)op.push(`🟡 <b>${low.length} abaixo da meta</b>: ${low.map(p=>esc(p.name)).join(', ')}.`);
+   if(cupLoss.length)op.push(`🎟 Com o maior desconto ativo (${maxC}%), <b>${cupLoss.map(p=>esc(p.name)).join(', ')}</b> passa${cupLoss.length>1?'m':''} a dar prejuízo. Use cupom com compra mínima ou tire esses produtos da promoção.`);
+   if(hi.length)op.push(`Preço acima de 3,5x o custo em ${hi.map(p=>esc(p.name)).join(', ')}: ótimo se vende; se ficar parado, confira o preço da concorrência.`);
+   if(wc.length<ps.length)op.push(`${ps.length-wc.length} produto${ps.length-wc.length>1?'s':''} sem preço de custo ficaram fora da conta.`);}
+  return `<div class="kpi"><div>Vendido no mês<b>${brl(fat)}</b></div><div>Custo das peças<b>${brl(cmv)}</b></div><div>Lucro bruto<b>${brl(fat-cmv)}</b></div><div>Margem do mês<b>${fat?P2((fat-cmv)/fat*100):'—'}</b></div></div>
+   ${semC?'<p class="note">Algumas vendas do mês não têm custo registrado: o lucro aparece maior do que é.</p>':''}
+   <div class="op"><b>Minha opinião sobre seus preços</b>${op.map(t=>`<p>${t}</p>`).join('')}</div>
+   <h2 style="font-size:20px">Margem por produto</h2><p class="note">Preço mínimo = custo × ${isFinite(mk)?(Math.round(mk*100)/100).toLocaleString('pt-BR'):'—'} (cobre impostos, maquininha, despesas e sua meta de lucro). 🟢 na meta · 🟡 lucra pouco · 🔴 prejuízo.</p>
+   ${wc.slice().sort((a,b)=>net(a)-net(b)).map(p=>`<div class="lr"><span>${esc(p.name)}<br><small class="note">custo ${brl(p.cost)} · vende ${brl(p.price)} · mínimo ${isFinite(mk)?brl(p.cost*mk):'—'}</small></span><span><span class="mg ${mgCls(p)}">${P2(net(p))}</span><br><small class="note">bruta ${P2(gross(p))}</small></span></div>`).join('')||'<p class="note">Nenhum produto com custo ainda.</p>'}
+   <h2 style="font-size:20px">Suas despesas (em % do que vende)</h2><p class="note">Ajuste para a sua realidade. MEI paga imposto fixo por mês: nesse caso deixe 0% e conte o valor nas despesas.</p>
+   <div class="row"><label for="li">Impostos (%)<input id="li" inputmode="decimal" value="${esc(String(c.imp).replace('.',','))}"></label><label for="lc">Maquininha / Pix (%)<input id="lc" inputmode="decimal" value="${esc(String(c.card).replace('.',','))}"></label></div>
+   <div class="row"><label for="lf">Despesas da loja (%)<input id="lf" inputmode="decimal" value="${esc(String(c.fix).replace('.',','))}"></label><label for="lg">Meta de lucro (%)<input id="lg" inputmode="decimal" value="${esc(String(c.goal).replace('.',','))}"></label></div>
+   <p class="note">Despesas da loja = aluguel, luz, internet, embalagem, anúncios e salários do mês ÷ quanto você espera vender no mês.</p>
+   <button class="big w" type="button" id="lsave">Recalcular</button>`}
 function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const W=600,H=750,c=document.createElement('canvas');c.width=W;c.height=H;const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;c.getContext('2d').drawImage(im,(W-w)/2,(H-h)/2,w,h);ok(c.toDataURL('image/jpeg',.78))};im.src=r.result};r.readAsDataURL(file)})}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copiado')}catch(x){toast('Não deu para copiar: selecione o texto')}}
 
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button,a,[data-close]');if(!b)return;const d=b.dataset;
-  if(d.close!==undefined){close(b.closest('.dr'));edit=null;pedit=null;return}
+  if(role==='equipe'&&(d.ed||d.tg||d.vu||d.ct||d.cd||d.cl||d.pe||d.pr||['new','delex','esave','edel','csave2','bsave','cfsave','bcopy','bload','reset','pnew','psave','pdel','lsave'].includes(b.id)))return;
+  if(d.close!==undefined){close(b.closest('.dr'));edit=null;pedit=null;if(location.hash==='#loja')history.replaceState(null,'',location.pathname+location.search+'#inicio');return}
   if(d.cat){location.hash='c-'+slug(catName(d.cat))}
   else if(b.id==='voltar'){q='';$('q').value='';location.hash='inicio'}
   else if(d.dot)go(+d.dot);
@@ -599,7 +649,7 @@ document.addEventListener('click',async e=>{
     S.sales.unshift({d:today(),o:pend.o,t:r2(pend.t),c:pend.c,src:pend.c?(c?c.src:'Cupom'):'WhatsApp',it:pend.it});pend=null;save();render();drawAdmin();toast('Pedido baixado do estoque ✓')}
   else if(b.id==='vsave'){const[id,z]=$('vp').value.split('|'),p=find(id),n=Math.max(1,parseInt($('vq').value)||1);if(!p)return;
     if(n>stk(p,z)){toast(`Só tem ${stk(p,z)} em estoque`);return}p.stock[z]=stk(p,z)-n;
-    S.sales.unshift({d:today(),o:'',t:r2(p.price*n),c:'',src:'Loja física',it:[{id,n:p.name,s:z,q:n,pr:p.price}]});save();render();drawAdmin();toast('Venda registrada ✓')}
+    S.sales.unshift({d:today(),o:'',t:r2(p.price*n),c:'',src:'Loja física',it:[{id,n:p.name,s:z,q:n,pr:p.price,cu:+p.cost||0}]});save();render();drawAdmin();toast('Venda registrada ✓')}
   else if(d.vu){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmar';return}const v=S.sales[+d.vu];v.it.forEach(i=>{const p=find(i.id);if(p)p.stock[i.s]=stk(p,i.s)+i.q});S.sales.splice(+d.vu,1);save();render();drawAdmin();toast('Venda desfeita e estoque devolvido')}
   else if(b.id==='pnew'){pedit={id:uid(),name:'',svc:'',desc:'',city:'Itapeva – MG',wa:'',ig:'',img:'',price:50,until:addDays('',30),on:true,_new:true};drawAdmin()}
   else if(d.pe){pedit={...S.partners[+d.pe]};drawAdmin()}
@@ -626,21 +676,23 @@ document.addEventListener('click',async e=>{
     oid=Date.now().toString(36).slice(-5).toUpperCase();b.href=wa(msg());
   }
   else if(b.id==='admBtn'||b.id==='admBtn2'){drawAdmin();open('admin')}
-  else if(b.id==='enter'){if($('pin').value===String(S.cfg.pin)){unlocked=true;drawAdmin()}else $('perr').textContent='Senha incorreta.'}
-  else if(d.tab){tab=d.tab;drawAdmin()}
+  else if(b.id==='enter'){const v=$('pin').value.trim();if(v&&v===String(S.cfg.pin)){role='dono';drawAdmin()}else if(v&&S.cfg.pinStaff&&v===String(S.cfg.pinStaff)){role='equipe';tab='ven';drawAdmin()}else $('perr').textContent='Senha incorreta.'}
+  else if(b.id==='logout'){role='';tab='prod';edit=null;pedit=null;close($('admin'));if(location.hash==='#loja')history.replaceState(null,'',location.pathname+location.search+'#inicio')}
+  else if(b.id==='lsave'){const c=S.cfg,cl=(v,mx)=>Math.max(0,Math.min(mx,num(v)||0));c.imp=cl($('li').value,60);c.card=cl($('lc').value,30);c.fix=cl($('lf').value,80);c.goal=cl($('lg').value,80);save();drawAdmin();toast('Recalculado')}
+  else if(d.tab){if(!isOwner()&&!['prod','ven'].includes(d.tab))return;tab=d.tab;drawAdmin()}
   else if(b.id==='new'){edit={id:uid(),name:'',cat:'',price:0,old:0,sizes:['P','M','G'],stock:{P:0,M:0,G:0},color:'#6b1d2a',on:true,best:false,img:'',desc:'',_new:true};drawAdmin()}
   else if(d.ed){edit={...find(d.ed),stock:{...find(d.ed).stock}};drawAdmin()}
   else if(d.tg){const p=find(d.tg);p.on=!p.on;save();render();drawAdmin()}
   else if(b.id==='back'){edit=null;drawAdmin()}
   else if(b.id==='esave'){
-    const p=edit,pr=num($('ep').value),od=num($('eold').value)||0;
+    const p=edit,pr=num($('ep').value),od=num($('eold').value)||0,cu=num($('ecu').value)||0;
     const st=readRows();if(!Object.keys(st).length)st['']=0;
     if(''in st&&Object.keys(st).length>1){$('eerr').textContent='Não misture "tamanho único" (tamanho vazio) com outros tamanhos.';return}
     p.name=$('en').value.trim();p.cat=$('ec').value.trim()||'Outros';p.stock=st;p.sizes=Object.keys(st).filter(Boolean);
-    p.on=$('eo').checked;p.best=$('eb').checked;p.nw=$('enw').checked;p.soon=$('eso').checked;p.eta=$('eeta').value||'';p.desc=$('ed').value.trim();delete p.ex;
+    p.on=$('eo').checked;p.best=$('eb').checked;p.nw=$('enw').checked;p.soon=$('eso').checked;p.eta=$('eeta').value||'';p.desc=$('ed').value.trim();delete p.ex;delete p.ask;
     if(!p.name||!(pr>0)){$('eerr').textContent=!p.name?'Dê um nome ao produto.':'Coloque um preço válido, ex.: 89,90';return}
     if(od&&od<=pr){$('eerr').textContent='O preço antigo precisa ser maior que o preço de venda (ou deixe vazio).';return}
-    p.price=r2(pr);p.old=r2(od);const fresh=p._new;delete p._new;
+    p.price=r2(pr);p.old=r2(od);p.cost=r2(cu);const fresh=p._new;delete p._new;
     if(fresh){p.added=today();S.products.unshift(p)}else S.products[S.products.findIndex(x=>x.id===p.id)]=p;
     edit=null;save();render();drawAdmin();toast('Produto salvo')}
   else if(b.id==='edel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toque de novo para apagar';return}S.products=S.products.filter(x=>x.id!==edit.id);edit=null;save();render();drawAdmin();toast('Produto apagado')}
@@ -654,7 +706,7 @@ document.addEventListener('click',async e=>{
     S.coupons.unshift({code,type,val:r2(val),min:r2(num($('nm').value)||0),until:$('nu').value||'',src:$('ns').value,on:true});save();drawAdmin();toast('Cupom criado')}
   else if(b.id==='bsave'){S.cfg.banners=S.cfg.banners.map((x,i)=>({t:$('bt'+i).value.trim(),s:$('bs'+i).value.trim(),k:+$('bk'+i).value}));slide=0;save();render();toast('Banners salvos')}
   else if(b.id==='cfsave'){const c=S.cfg;c.wa=$('cw').value.replace(/\D/g,'');c.duda=$('cdu').value.replace(/\D/g,'');c.ig=$('cig').value.trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?instagram\.com\//,'').split(/[/?]/)[0];c.fee=num($('cf').value)||0;c.freeOver=num($('cg').value)||0;c.inst=Math.max(1,Math.min(12,parseInt($('ci').value)||1));
-    c.first=Math.max(0,Math.min(50,num($('c1').value)||0));c.low=Math.max(0,parseInt($('cl').value)||0);c.newDays=Math.max(0,parseInt($('cnd').value)||0);c.addr=$('cr').value.trim();c.pin=$('ck').value.trim()||c.pin;save();render();toast('Salvo')}
+    c.first=Math.max(0,Math.min(50,num($('c1').value)||0));c.low=Math.max(0,parseInt($('cl').value)||0);c.newDays=Math.max(0,parseInt($('cnd').value)||0);c.addr=$('cr').value.trim();c.pin=$('ck').value.trim()||c.pin;c.pinStaff=$('ckst').value.trim();if(c.pinStaff===c.pin){c.pinStaff='';save();drawAdmin();toast('A senha da equipe não pode ser igual à do dono');return}save();render();toast('Salvo')}
   else if(b.id==='bcopy'){const t=JSON.stringify(S);$('bk').value=t;copy(t)}
   else if(b.id==='bload'){try{const o=JSON.parse($('bk').value);if(!o.products||!o.cfg)throw 0;S=o;S.coupons=S.coupons||[];S.sales=S.sales||[];S.partners=S.partners||[];save();render();drawAdmin();toast('Catálogo carregado')}catch(x){toast('Backup inválido')}}
   else if(b.id==='reset'){if(b.dataset.sure){S=clone(SAMPLE);cart=[];cup='';save();render();drawAdmin();toast('Exemplos restaurados')}else{b.dataset.sure=1;b.textContent='Toque de novo para confirmar'}}
@@ -666,6 +718,8 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.dr.on').forEach(d=>close(d));edit=null;pedit=null}if(e.key==='Enter'&&e.target.id==='cc')$('cupok').click()});
 $('q').addEventListener('input',e=>{q=e.target.value;render()});
+document.addEventListener('input',e=>{if(!['ep','ecu'].includes(e.target.id)||!$('emg'))return;const pr=num($('ep').value),cu=num($('ecu').value),p={price:pr,cost:cu};
+  $('emg').innerHTML=pr>0&&cu>0?`Vende por ${(Math.round(pr/cu*100)/100).toLocaleString('pt-BR')}x o custo · margem bruta ${P2(gross(p))} · lucro real ≈ <span class="mg ${mgCls(p)}">${P2(net(p))}</span>${isFinite(minMk())?` · preço mínimo ${brl(cu*minMk())}`:''}`:''});
 $('sort').addEventListener('change',e=>{sort=e.target.value;render()});
 
 /* cupom vindo do link do anúncio: ?cupom=INSTA10 ou #cupom-INSTA10 */
@@ -673,7 +727,7 @@ $('sort').addEventListener('change',e=>{sort=e.target.value;render()});
  const m=location.hash.match(/^#cupom-([A-Za-z0-9]+)$/);if(m)c=m[1];
  if(c){c=c.toUpperCase();const k=coupon(c);if(k&&k.on&&!(k.until&&k.until<today())){cup=c;save();setTimeout(()=>toast(`Cupom ${c} ativado: ${k.type==='%'?k.val+'%':brl(+k.val)} OFF 🎉`),300)}}}
 render();
-const hp=()=>{const h=location.hash,m=h.match(/^#p-([A-Za-z0-9]+)$/),c=h.match(/^#c-([a-z0-9-]+)$/);
+const hp=()=>{if(location.hash==='#loja'){drawAdmin();open('admin');return}const h=location.hash,m=h.match(/^#p-([A-Za-z0-9]+)$/),c=h.match(/^#c-([a-z0-9-]+)$/);
   if(m){const p=find(m[1]);if(p&&p.on){drawDet(p.id);open('det')}return}
   const k=c&&catList(S.products.filter(p=>p.on)).find(([k])=>slug(catName(k))===c[1]);
   cat=k?k[0]:null;document.querySelectorAll('.dr.on').forEach(d=>close(d));render();scrollTo({top:0})};

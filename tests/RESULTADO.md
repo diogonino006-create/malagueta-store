@@ -1,12 +1,12 @@
 # Resultado dos testes — Malagueta Store
 
-Data: 2026-12-08
+Data: 2026-12-09
 
-**3778 verificações · 3778 passaram · 0 falharam**
+**3911 verificações · 3911 passaram · 0 falharam**
 
 | Área | Passou | Falhou |
 |---|---:|---:|
-| A. Layout em vários celulares e computadores | 414 | 0 |
+| A. Layout em vários celulares e computadores | 432 | 0 |
 | B. Categorias, voltar e links diretos | 135 | 0 |
 | C. Busca | 71 | 0 |
 | D. Ficha do produto | 130 | 0 |
@@ -18,3 +18,5 @@ Data: 2026-12-08
 | J. Segurança: textos com código não rodam | 14 | 0 |
 | K. Memória do aparelho e dados estragados | 27 | 0 |
 | L. Acessibilidade básica | 8 | 0 |
+| M. Catálogo real do WhatsApp | 96 | 0 |
+| N. Dono x equipe, custo e lucro | 19 | 0 |

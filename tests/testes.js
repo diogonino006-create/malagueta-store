@@ -5,7 +5,8 @@ const fs=require('fs'),path=require('path');
 const FILE=path.resolve(__dirname,'..','index.html');
 const URL='file://'+FILE;
 const src=fs.readFileSync(FILE,'utf8');
-const SAMPLE=eval('('+src.slice(src.indexOf('const SAMPLE=')+13,src.indexOf('};\nconst clone')+1)+')');
+const SAMPLE=require('./demo.json');// vitrine de exemplo usada nos testes
+const REAL=eval('('+src.slice(src.indexOf('const SAMPLE=')+13,src.indexOf('};\nconst clone')+1)+')');// catálogo publicado
 const clone=o=>JSON.parse(JSON.stringify(o));
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const norm=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -51,7 +52,8 @@ async function mk(w=1280,h=900,scheme='light'){
   return p;
 }
 // abre a loja limpa (ou com um estado salvo)
-async function fresh(p,st={},hash=''){
+async function fresh(p,st={},hash='',real=false){
+  if(!real&&!('malagueta.v1' in st))st={...st,'malagueta.v1':SAMPLE};
   await p.goto(URL+'?n='+(++nav));
   await p.evaluate(st=>{localStorage.clear();for(const[k,v]of Object.entries(st))localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v))},st);
   await p.goto(URL+'?n='+(++nav)+hash);await p.waitForTimeout(40);
@@ -61,12 +63,12 @@ const txt=(p,s)=>p.evaluate(s=>document.querySelector(s)?.textContent??'',s);
 const toast=p=>p.evaluate(()=>document.getElementById('toast').textContent);
 const state=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),K);
 const cartLS=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k+'.cart')||'[]'),K);
-async function login(p,tab){await p.click('#admBtn2');if(await p.locator('#pin').count()){await p.fill('#pin','1234');await p.click('#enter')}if(tab)await p.click(`[data-tab="${tab}"]`)}
+async function login(p,tab){await p.evaluate(()=>document.getElementById('admBtn2').click());if(await p.locator('#pin').count()){await p.fill('#pin','1234');await p.click('#enter')}if(tab)await p.click(`[data-tab="${tab}"]`)}
 const gridIds=p=>p.$$eval('#grid .p [data-open]',b=>[...new Set(b.map(x=>x.dataset.open))]);
 const gridPrices=p=>p.$$eval('#grid .p .now',e=>e.map(x=>parseFloat(x.firstChild.textContent.replace(/[^\d,]/g,'').replace(',','.'))));
 
-const visCats=S=>{const vis=S.products.filter(p=>p.on);const ORD=['feminino','masculino','lingerie','pijama','perfume','presente','outro'];
-  const ic=c=>{const n=norm(c);return n.includes('pijama')||n.includes('noite')?'pijama':n.includes('linger')||n.includes('intim')?'lingerie':n.includes('perfum')||n.includes('beleza')||n.includes('cosmet')?'perfume':n.includes('mascul')||n.includes('homem')?'masculino':n.includes('femin')||n.includes('mulher')||n.includes('vestido')?'feminino':n.includes('presente')||n.includes('kit')?'presente':'outro'};
+const visCats=S=>{const vis=S.products.filter(p=>p.on);const ORD=['perfume','perfumem','perfumeu','presente','feminino','masculino','lingerie','pijama','outro'];
+  const ic=c=>{const n=norm(c);return n.includes('pijama')||n.includes('noite')?'pijama':n.includes('linger')||n.includes('intim')?'lingerie':n.includes('perfum')&&(n.includes('mascul')||n.includes('homem'))?'perfumem':n.includes('perfum')&&n.includes('uniss')?'perfumeu':n.includes('perfum')||n.includes('beleza')||n.includes('cosmet')?'perfume':n.includes('mascul')||n.includes('homem')?'masculino':n.includes('femin')||n.includes('mulher')||n.includes('vestido')?'feminino':n.includes('presente')||n.includes('kit')?'presente':'outro'};
   return [...[...new Set(vis.map(p=>p.cat))].sort((a,b)=>ORD.indexOf(ic(a))-ORD.indexOf(ic(b))),...(vis.some(p=>isNew(p,S.cfg))?['Novidades']:[]),...(vis.some(p=>avail(p)&&pct(p))?['Ofertas']:[]),...(vis.some(p=>p.soon)?['Em breve']:[])]};
 const slug=t=>norm(t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 
@@ -100,7 +102,7 @@ for(const scheme of ['light','dark'])for(const w of [320,360,375,390,414,768,102
   const qb=await p.$$eval('.qty button',a=>a.map(x=>x.getBoundingClientRect().height));ok(qb.every(h=>h>=32),`${tag}: botões + e − tocáveis`);
   await fresh(p);await login(p);
   ok(await p.evaluate(()=>{const e=document.querySelector('#admPn');return e.scrollWidth<=e.clientWidth+1}),`${tag}: área da loja sem rolagem lateral`);
-  for(const t of ['ven','cup','par','ban','cfg']){await p.click(`[data-tab="${t}"]`);ok(await p.evaluate(()=>{const e=document.querySelector('#admPn');return e.scrollWidth<=e.clientWidth+1}),`${tag}: aba ${t} sem rolagem lateral`)}
+  for(const t of ['ven','luc','cup','par','ban','cfg']){await p.click(`[data-tab="${t}"]`);ok(await p.evaluate(()=>{const e=document.querySelector('#admPn');return e.scrollWidth<=e.clientWidth+1}),`${tag}: aba ${t} sem rolagem lateral`)}
   await p.context().close();
 }
 
@@ -280,9 +282,9 @@ group('G. Cupons e links de anúncio');
 // =====================================================================
 group('H. Área da loja');
 {const p=await mk(1280,900);
- await fresh(p);await p.click('#admBtn2');await p.fill('#pin','0000');await p.click('#enter');eq(await txt(p,'#perr'),'Senha incorreta.','senha errada barra');
+ await fresh(p);await p.evaluate(()=>document.getElementById('admBtn2').click());await p.fill('#pin','0000');await p.click('#enter');eq(await txt(p,'#perr'),'Senha incorreta.','senha errada barra');
  ok(await p.locator('[data-tab]').count()===0,'senha errada não mostra o painel');
- await p.fill('#pin','1234');await p.click('#enter');ok(await p.locator('[data-tab]').count()===6,'senha certa abre as 6 abas');
+ await p.fill('#pin','1234');await p.click('#enter');ok(await p.locator('[data-tab]').count()===7,'senha certa (dono) abre os 7 ícones');
  // novo produto: validações
  const novo=async(f)=>{await fresh(p);await login(p);await p.click('#new');await f();await p.click('#esave');return (await txt(p,'#eerr'))||''};
  ok(/nome/.test(await novo(async()=>{await p.fill('#ep','10')})),'produto sem nome é barrado');
@@ -344,15 +346,15 @@ group('H. Área da loja');
  await fresh(p);await login(p,'cfg');await p.fill('#cf','12,50');await p.fill('#cg','300');await p.fill('#ci','6');await p.fill('#c1','10');await p.fill('#cig','https://www.instagram.com/outra.loja/');await p.fill('#ck','4321');await p.click('#cfsave');
  s=await state(p);eq([s.cfg.fee,s.cfg.freeOver,s.cfg.inst,s.cfg.first,s.cfg.ig,s.cfg.pin],[12.5,300,6,10,'outra.loja','4321'],'configurações salvas e limpas');
  await p.keyboard.press('Escape');ok((await txt(p,'#strip')).includes('Até 6x'),'faixa do topo atualiza');
- await p.reload();await p.click('#admBtn2');await p.fill('#pin','1234');await p.click('#enter');eq(await txt(p,'#perr'),'Senha incorreta.','senha antiga deixa de valer');
- await p.fill('#pin','4321');await p.click('#enter');ok(await p.locator('[data-tab]').count()===6,'senha nova funciona');
+ await p.reload();await p.evaluate(()=>document.getElementById('admBtn2').click());await p.fill('#pin','1234');await p.click('#enter');eq(await txt(p,'#perr'),'Senha incorreta.','senha antiga deixa de valer');
+ await p.fill('#pin','4321');await p.click('#enter');ok(await p.locator('[data-tab]').count()===7,'senha nova funciona');
  await p.click('[data-tab="cfg"]');await p.fill('#ci','99');await p.fill('#c1','80');await p.click('#cfsave');s=await state(p);eq([s.cfg.inst,s.cfg.first],[12,50],'limites: até 12x e até 50% na 1ª compra');
  // backup
  await p.click('#bcopy');const bk=await p.evaluate(()=>window.__clip);ok(bk&&JSON.parse(bk).products.length===10,'copiar backup');
  await p.fill('#bk','lixo');await p.click('#bload');eq(await toast(p),'Backup inválido','backup inválido é recusado');
  await p.fill('#bk','{"a":1}');await p.click('#bload');eq(await toast(p),'Backup inválido','backup sem produtos é recusado');
  const B=clone(SAMPLE);B.products=B.products.slice(0,2);await p.fill('#bk',JSON.stringify(B));await p.click('#bload');eq((await state(p)).products.length,2,'backup válido carrega');
- await p.click('#reset');await p.click('#reset');eq((await state(p)).products.length,10,'voltar aos exemplos');
+ await p.click('#reset');await p.click('#reset');eq((await state(p)).products.length,REAL.products.length,'voltar ao catálogo original');
  await p.context().close();}
 
 // =====================================================================
@@ -423,6 +425,57 @@ group('L. Acessibilidade básica');
  await p.keyboard.press('Tab');ok(await p.evaluate(()=>document.activeElement!==document.body),'navega pelo teclado');
  await p.click('#openCart');ok(await p.locator('#cart [role=dialog]').count()===1,'sacola é um diálogo');
  const fs16=await p.$$eval('input,select,textarea',a=>a.filter(e=>e.offsetParent).every(e=>parseFloat(getComputedStyle(e).fontSize)>=16));ok(fs16,'campos com letra 16px (iPhone não dá zoom sozinho)');
+ await p.context().close();}
+
+// =====================================================================
+group('M. Catálogo real do WhatsApp');
+{const p=await mk(390,844);await fresh(p,{},'',true);
+ const want=['Perfumes femininos','Perfumes masculinos','Perfumes unissex','Kits e presentes','Ofertas'];
+ eq(await p.$$eval('.app',a=>a.map(x=>x.textContent)),want,'ícones: femininos, masculinos, unissex, kits e ofertas');
+ eq(REAL.products.length,32,'32 produtos cadastrados');
+ ok(!JSON.stringify(REAL).includes('"cost"'),'nenhum preço de custo vai junto no app publicado');
+ const icons=await p.$$eval('.app svg',a=>a.map(x=>x.innerHTML));ok(new Set(icons.slice(0,4)).size===4,'cada categoria tem um ícone diferente');
+ const byCat={};REAL.products.forEach(x=>(byCat[x.cat]=byCat[x.cat]||[]).push(x.id));
+ for(const c of want.slice(0,4)){await fresh(p,{},'#c-'+slug(c),true);await p.waitForTimeout(300);
+   eq((await gridIds(p)).sort(),byCat[c].sort(),`${c}: produtos certos`);
+   const imgs=await p.$$eval('#grid img',a=>a.map(i=>i.complete&&i.naturalWidth>100));ok(imgs.length===byCat[c].length&&imgs.every(Boolean),`${c}: todas as fotos carregam`);
+   ok(!(await txt(p,'#grid')).includes('Esgotado'),`${c}: nada aparece como esgotado`);}
+ for(const P of REAL.products){await fresh(p,{},'#p-'+P.id,true);
+   const tx=await txt(p,'#detPn');ok(tx.includes(P.name)&&tx.includes(brl(P.price)),`${P.name}: nome e preço`);
+   if(P.old)ok(tx.includes(brl(P.old)),`${P.name}: preço "de"`);
+   const h=await p.getAttribute('#detPn a.big','href');ok(h&&h.startsWith('https://wa.me/5535991140604')&&decodeURIComponent(h).includes(P.name)&&decodeURIComponent(h).includes(brl(P.price)),`${P.name}: botão pede pelo WhatsApp com nome e preço`);}
+ {const old=clone(SAMPLE);delete old.catv;await fresh(p,{'malagueta.v1':old},'',true);ok((await p.$$eval('.app',a=>a.map(x=>x.textContent))).includes('Perfumes femininos')&&!(await p.$$eval('.app',a=>a.map(x=>x.textContent))).includes('Pijamas'),'celular com a vitrine de exemplo antiga passa a mostrar o catálogo real');
+  const mine=clone(SAMPLE);delete mine.catv;mine.products.push({id:'meu',name:'Meu produto',cat:'X',price:10,stock:{'':1},on:true});await fresh(p,{'malagueta.v1':mine},'',true);ok((await state(p)).products.some(x=>x.id==='meu'),'produto cadastrado pela loja nunca é apagado')}
+ ok(await p.locator('#admBtn').isHidden()&&await p.locator('#admBtn2').isHidden(),'cliente não vê o botão da área da loja');
+ await fresh(p,{},'#loja',true);ok(await p.locator('#admin.on #pin').count()===1,'link #loja abre a área da loja');
+ await p.context().close();}
+
+group('N. Dono x equipe, custo e lucro');
+{const p=await mk(1280,900);
+ const S=clone(SAMPLE);S.cfg.pinStaff='5555';S.products[0].cost=60;S.products[4].cost=150;S.products[5].cost=40;
+ await fresh(p,{[K]:S});await p.evaluate(()=>document.getElementById('admBtn2').click());await p.fill('#pin','5555');await p.click('#enter');
+ eq(await p.$$eval('[data-tab]',a=>a.map(x=>x.textContent)),['Estoque','Vendas'],'equipe vê só Estoque e Vendas');
+ ok(!/Faturado|Ticket/.test(await txt(p,'#admPn')),'equipe não vê faturamento');
+ await p.click('[data-tab="prod"]');const tx=await txt(p,'#admPn');ok(!/custo|margem/i.test(tx),'equipe não vê custo nem margem');ok(await p.locator('[data-ed]').count()===0,'equipe não edita produto');
+ await p.click('[data-tab="ven"]');await p.selectOption('#vp','p5|');await p.fill('#vq','2');await p.click('#vsave');let s=await state(p);eq([s.products[4].stock[''],s.sales[0].it[0].cu],[4,150],'equipe registra venda e o custo fica guardado');
+ ok(await p.locator('[data-vu]').count()===0,'equipe não desfaz venda');
+ await p.evaluate(()=>{const b=document.createElement('button');b.dataset.tab='luc';document.body.append(b);b.click()});ok(!/opinião/.test(await txt(p,'#admPn')),'equipe não abre o Lucro nem forçando');
+ await p.click('#logout');ok(await p.locator('#admin.on').count()===0,'sair fecha a área');
+ await p.evaluate(()=>document.getElementById('admBtn2').click());await p.fill('#pin','1234');await p.click('#enter');
+ eq((await p.$$eval('#admPn [data-tab]',a=>a.map(x=>x.textContent))).length,7,'dono vê os 7 ícones');
+ ok((await txt(p,'#admPn')).includes('custo R$'),'dono vê o custo');
+ await p.click('[data-tab="luc"]');const L=await txt(p,'#admPn');
+ // p1 119,90 custo 60: bruta 50%; despesas 0+3+15=18 → real 32% (meta 15) · p6 169,90 custo 40 · p5 159,90 custo 150: real -11,8% (prejuízo)
+ ok(L.includes('Perfume feminino floral 100 ml')&&/prejuízo/.test(L),'opinião aponta o produto com prejuízo');
+ ok(L.includes(brl(60*100/67)),'preço mínimo = custo ÷ (1 − despesas − meta)');
+ ok(L.includes('Vendido no mês')&&L.includes(brl(319.8))&&L.includes(brl(300)),'lucro do mês usa o custo da venda');
+ ok(/maior desconto ativo \(20%\)/.test(L),'avisa que o NATAL20 (20%) gera prejuízo');
+ await p.fill('#lf','40');await p.fill('#lg','30');await p.click('#lsave');ok((await txt(p,'#admPn')).includes('abaixo da meta')||(await txt(p,'#admPn')).includes('pagando para vender'),'mudar despesas muda a opinião');
+ await p.click('[data-tab="prod"]');await p.click('[data-ed="p2"]');await p.fill('#ecu','30');ok((await txt(p,'#emg')).includes('margem bruta'),'editor mostra margem enquanto digita');await p.click('#esave');eq((await state(p)).products[1].cost,30,'custo salvo');
+ await p.click('[data-tab="cfg"]');await p.fill('#ckst','1234');await p.click('#cfsave');eq((await state(p)).cfg.pinStaff,'','senha da equipe igual à do dono é recusada');
+ // produto do catálogo real ganha estoque → passa a vender
+ await fresh(p,{},'',true);await login(p);await p.click('[data-ed="yaramoi"]');await p.fill('.sq >> nth=0','3');await p.fill('#ecu','180');await p.click('#esave');
+ await p.keyboard.press('Escape');await p.evaluate(()=>location.hash='#p-yaramoi');await p.waitForTimeout(30);ok(await p.locator('[data-addc]').count()===1,'com estoque cadastrado, o produto passa a vender');
  await p.context().close();}
 
 await browser.close();
